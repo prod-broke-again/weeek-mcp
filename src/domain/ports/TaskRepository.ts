@@ -1,11 +1,16 @@
 import type { Task, TaskFilter, TaskPage, TaskTreeNode } from "../task/entities.js";
-import type { TaskId } from "../shared/types.js";
+import type {
+  CreateCommentInput,
+  TaskComment,
+  TaskCommentsFilter,
+  TaskCommentsPage,
+} from "../task/Comment.js";
+import type { BoardColumnId, BoardId, TaskId } from "../shared/types.js";
 import type {
   AddTaskLocationInput,
   CreateTaskInput,
   UpdateTaskInput,
 } from "../task/write.js";
-import type { BoardColumnId, BoardId } from "../shared/types.js";
 
 export interface TaskRepository {
   find(filter: TaskFilter): Promise<TaskPage>;
@@ -17,4 +22,7 @@ export interface TaskRepository {
   setBoard(id: TaskId, boardId: BoardId): Promise<void>;
   setBoardColumn(id: TaskId, boardColumnId: BoardColumnId): Promise<void>;
   addLocation(id: TaskId, input: AddTaskLocationInput): Promise<void>;
+  getComments(taskId: TaskId, filter?: TaskCommentsFilter): Promise<TaskCommentsPage>;
+  createComment(taskId: TaskId, input: CreateCommentInput): Promise<TaskComment>;
+  deleteComment(taskId: TaskId, commentId: number): Promise<void>;
 }

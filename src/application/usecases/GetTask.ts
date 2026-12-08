@@ -1,15 +1,14 @@
 import type { TaskRepository } from "../../domain/ports/TaskRepository.js";
-import type { SessionCommentRepository } from "../../domain/ports/SessionCommentRepository.js";
 import type { NameResolver } from "../enrichment/NameResolver.js";
 import { presentTaskDetail, taskToStructured } from "../presenters/TaskPresenter.js";
 import { presentComments, commentsToStructured } from "../presenters/CommentPresenter.js";
 import type { Logger } from "../../domain/ports/Logger.js";
+import type { TaskCommentsPage } from "../../domain/task/Comment.js";
 
 export class GetTask {
   constructor(
     private readonly tasks: TaskRepository,
     private readonly names: NameResolver,
-    private readonly comments: SessionCommentRepository,
     private readonly logger: Logger,
   ) {}
 
@@ -21,8 +20,24 @@ export class GetTask {
       .map((l) => l.boardColumnId)
       .filter((id): id is number => id !== null);
 
+    let commentsPage: TaskCommentsPage | null = null;
+    let commentsError = false;
+    try {
+      commentsPage = await this.tasks.getComments(input.taskId);
+    } catch (err) {
+      commentsError = true;
+      this.logger.warn("failed to enrich task with comments", { err: String(err) });
+    }
+
+    const commentAuthorIds = commentsPage ? commentsPage.comments.map((c) => c.authorId) : [];
+
     const [users, tags, projects] = await Promise.all([
-      this.names.resolveUsers([...task.assignees, ...task.subscribers, task.authorId]),
+      this.names.resolveUsers([
+        ...task.assignees,
+        ...task.subscribers,
+        task.authorId,
+        ...commentAuthorIds,
+      ]),
       this.names.resolveTags(task.tags),
       this.names.resolveProjects(projectIds),
     ]);
@@ -38,36 +53,14 @@ export class GetTask {
     let markdown = presentTaskDetail(task, maps);
     const structured: Record<string, unknown> = taskToStructured(task, maps);
 
-    const configured = await this.comments.hasSessionConfigured();
-    if (!configured) {
-      markdown +=
-        "\n\n_Comments unavailable (no browser session). Call `weeek_auth_status` to import one._";
+    if (commentsPage) {
+      const commentsStructured = commentsToStructured(commentsPage, users);
+      markdown += `\n\n${presentComments(commentsPage, users)}`;
+      structured.comments = commentsStructured.comments;
+      structured.commentsHasMore = commentsPage.hasMore;
+    } else if (commentsError) {
+      markdown += "\n\n_Comments failed to load. Try `weeek_get_task_comments`._";
       structured.comments = null;
-      structured.sessionComments = "missing";
-      return { markdown, structured };
-    }
-
-    const probe = await this.comments.probe();
-    if (!probe.ok) {
-      markdown +=
-        "\n\n_Comments unavailable (session invalid/expired). Call `weeek_auth_status` to re-import._";
-      structured.comments = null;
-      structured.sessionComments = "missing";
-      return { markdown, structured };
-    }
-
-    try {
-      const result = await this.comments.getTaskComments(input.taskId);
-      markdown += `\n\n${presentComments(result)}`;
-      structured.comments = commentsToStructured(result).comments;
-      structured.commentsCount = result.commentsCount;
-      structured.sessionComments = "ready";
-    } catch (err) {
-      this.logger.warn("failed to enrich task with comments", { err: String(err) });
-      markdown +=
-        "\n\n_Comments failed to load. Try `weeek_get_task_comments` or `weeek_auth_status`._";
-      structured.comments = null;
-      structured.sessionComments = "error";
     }
 
     return { markdown, structured };

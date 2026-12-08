@@ -14,5 +14,5 @@ export const dateInput = z
 
 export const dateTimeInput = z.string().datetime().nullable().optional();
 
-export const proposeWriteRule =
-  "HARD RULE: Call only when the user explicitly asked for this exact Weeek change. Never invent tasks, modify work items on your own initiative, or call this just in case. This tool DOES NOT mutate Weeek: it returns a preview and confirmationToken. Show the preview to the user and WAIT. Call weeek_confirm_write only after a separate explicit user confirmation such as “Да”, “подтверждаю”, or “yes”. Resolve project/board/column ids with weeek_list_projects and weeek_get_board; never guess ids.";
+export const directWriteRule =
+  "HARD RULE: Call only after the user explicitly asked for this change or confirmed your proposal (e.g. “да” / “yes”). Never create, edit, move, or delete tasks or comments on your own initiative. A second confirmation step is not required — this tool executes immediately. Resolve project/board/column ids with weeek_list_projects and weeek_get_board; never guess ids.";

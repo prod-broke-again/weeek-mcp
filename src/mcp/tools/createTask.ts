@@ -5,15 +5,15 @@ import { textResult } from "../McpTool.js";
 import {
   dateInput,
   dateTimeInput,
+  directWriteRule,
   projectIdInput,
-  proposeWriteRule,
 } from "./shared.js";
 
-export function createProposeCreateTaskTool(deps: AppDeps): McpTool {
+export function createCreateTaskTool(deps: AppDeps): McpTool {
   return {
-    name: "weeek_propose_create_task",
-    title: "Propose creating a Weeek task",
-    description: `Prepare and validate a preview for creating one Weeek task. ${proposeWriteRule}`,
+    name: "weeek_create_task",
+    title: "Create a Weeek task",
+    description: `Create one Weeek task immediately. ${directWriteRule}`,
     tier: "write",
     inputSchema: z.object({
       title: z.string().min(1).max(255).describe("Task title"),
@@ -35,7 +35,10 @@ export function createProposeCreateTaskTool(deps: AppDeps): McpTool {
       dueDate: dateInput.describe("Due date YYYY-MM-DD"),
       startDateTime: dateTimeInput.describe("Start datetime in ISO 8601"),
       dueDateTime: dateTimeInput.describe("Due datetime in ISO 8601"),
-      priority: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]).nullable().optional(),
+      priority: z
+        .union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)])
+        .nullable()
+        .optional(),
       type: z.enum(["action", "meet", "call"]).optional(),
       assigneeUserId: z.string().min(1).nullable().optional(),
       parentId: z.number().int().positive().nullable().optional(),
@@ -43,7 +46,7 @@ export function createProposeCreateTaskTool(deps: AppDeps): McpTool {
       customFields: z.record(z.string(), z.unknown()).optional(),
     }),
     execute: async (input) => {
-      const result = await deps.proposeCreateTask.execute(input);
+      const result = await deps.createTask.execute(input);
       return textResult(result.markdown, result.structured);
     },
   };

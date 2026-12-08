@@ -28,15 +28,15 @@ import { GetMyTasks } from "../application/usecases/GetMyTasks.js";
 import { ListMembers } from "../application/usecases/ListMembers.js";
 import { ListTags } from "../application/usecases/ListTags.js";
 import { ReadAttachment } from "../application/usecases/ReadAttachment.js";
+import { CreateTask } from "../application/usecases/CreateTask.js";
+import { UpdateTask } from "../application/usecases/UpdateTask.js";
+import { MoveTask } from "../application/usecases/MoveTask.js";
+import { DeleteTask } from "../application/usecases/DeleteTask.js";
+import { AddComment } from "../application/usecases/AddComment.js";
+import { DeleteComment } from "../application/usecases/DeleteComment.js";
 import { createMcpServer } from "../mcp/server.js";
 import type { AppDeps } from "../mcp/deps.js";
 import { DomainError } from "../domain/shared/errors.js";
-import { PendingWriteStore } from "../infrastructure/write/PendingWriteStore.js";
-import { ProposeCreateTask } from "../application/usecases/ProposeCreateTask.js";
-import { ProposeUpdateTask } from "../application/usecases/ProposeUpdateTask.js";
-import { ProposeMoveTask } from "../application/usecases/ProposeMoveTask.js";
-import { ProposeDeleteTask } from "../application/usecases/ProposeDeleteTask.js";
-import { ConfirmWrite } from "../application/usecases/ConfirmWrite.js";
 
 async function main(): Promise<void> {
   let config;
@@ -53,7 +53,7 @@ async function main(): Promise<void> {
   const http = new WeeekHttpClient(config, logger);
   const sessionStore = new SessionStore(config);
   const sessionClient = new WeeekSessionClient(config, logger);
-  const sessionComments = new WeeekSessionCommentRepository(sessionStore, sessionClient, logger);
+  const sessionProbe = new WeeekSessionCommentRepository(sessionStore, sessionClient, logger);
   const sessionDocuments = new WeeekSessionDocumentRepository(sessionStore, sessionClient, logger);
   const sizeGuard = new SizeGuard(config.maxAttachmentBytes);
 
@@ -62,35 +62,31 @@ async function main(): Promise<void> {
   const directory = new WeeekDirectoryRepository(http, cache);
   const attachments = new WeeekAttachmentRepository(http, sizeGuard);
   const names = new NameResolver(directory, projects, logger);
-  const pendingWrites = new PendingWriteStore(
-    10 * 60 * 1000,
-    Date.now,
-    config.allowWrite ? config.pendingWritesDir : undefined,
-  );
 
   const deps: AppDeps = {
     config,
     logger,
-    getContext: new GetContext(directory, projects, config, sessionComments),
-    getAuthStatus: new GetAuthStatus(sessionComments, sessionStore),
-    importSession: new ImportSession(sessionStore, sessionComments),
+    getContext: new GetContext(directory, projects, config, sessionProbe),
+    getAuthStatus: new GetAuthStatus(sessionProbe, sessionStore),
+    importSession: new ImportSession(sessionStore, sessionProbe),
     listProjects: new ListProjects(projects, config),
     getProjectOverview: new GetProjectOverview(projects, config),
     searchTasks: new SearchTasks(tasks, config, names),
-    getTask: new GetTask(tasks, names, sessionComments, logger),
-    getTaskComments: new GetTaskComments(sessionComments, sessionStore),
-    getProjectDocuments: new GetProjectDocuments(sessionDocuments, sessionComments, sessionStore),
+    getTask: new GetTask(tasks, names, logger),
+    getTaskComments: new GetTaskComments(tasks, names),
+    getProjectDocuments: new GetProjectDocuments(sessionDocuments, sessionProbe, sessionStore),
     getTaskTree: new GetTaskTree(tasks, names),
     getBoardSnapshot: new GetBoardSnapshot(projects, tasks, config, names),
     getMyTasks: new GetMyTasks(directory, tasks, config, names),
     listMembers: new ListMembers(directory),
     listTags: new ListTags(directory),
     readAttachment: new ReadAttachment(attachments),
-    proposeCreateTask: new ProposeCreateTask(projects, config, pendingWrites),
-    proposeUpdateTask: new ProposeUpdateTask(tasks, config, pendingWrites),
-    proposeMoveTask: new ProposeMoveTask(tasks, projects, config, pendingWrites),
-    proposeDeleteTask: new ProposeDeleteTask(tasks, config, pendingWrites),
-    confirmWrite: new ConfirmWrite(tasks, directory, pendingWrites),
+    createTask: new CreateTask(tasks, projects, directory, config),
+    updateTask: new UpdateTask(tasks, directory, config),
+    moveTask: new MoveTask(tasks, projects, directory, config),
+    deleteTask: new DeleteTask(tasks, config),
+    addComment: new AddComment(tasks, names, config),
+    deleteComment: new DeleteComment(tasks, config),
   };
 
   const server = createMcpServer(deps);

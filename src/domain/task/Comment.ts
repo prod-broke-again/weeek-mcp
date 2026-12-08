@@ -11,16 +11,25 @@ export interface TaskComment {
   id: number;
   parentId: number | null;
   authorId: UserId;
-  authorName: string;
-  authorEmail: string | null;
-  sentAt: string;
-  text: string;
-  images: CommentImage[];
-  isUpdated: boolean;
+  markdown: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
-export interface TaskCommentsResult {
+export interface TaskCommentsFilter {
+  limit?: number;
+  offset?: number;
+}
+
+export interface TaskCommentsPage {
   taskId: number;
-  commentsCount: number;
   comments: TaskComment[];
+  hasMore: boolean;
+  limit: number;
+  offset: number;
+}
+
+export interface CreateCommentInput {
+  markdown: string;
+  parentId?: number | null;
 }

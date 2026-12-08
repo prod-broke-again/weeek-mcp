@@ -5,15 +5,15 @@ import { DomainError } from "../../domain/shared/errors.js";
 export class ImportSession {
   constructor(
     private readonly store: SessionStore,
-    private readonly comments: WeeekSessionCommentRepository,
+    private readonly sessionProbe: WeeekSessionCommentRepository,
   ) {}
 
   async execute(input: { payload: string }) {
     const data = this.store.parseImportPayload(input.payload);
     await this.store.save(data);
-    this.comments.resetProbeCache();
+    this.sessionProbe.resetProbeCache();
 
-    const probe = await this.comments.probe();
+    const probe = await this.sessionProbe.probe();
     if (!probe.ok) {
       throw new DomainError(
         "UNAUTHORIZED",
@@ -29,10 +29,10 @@ export class ImportSession {
         `- Workspace: ${probe.workspaceId}`,
         `- Saved to: \`${this.store.filePath}\``,
         "",
-        "Comments are available via `weeek_get_task` and `weeek_get_task_comments`.",
+        "Project documents are now available via `weeek_get_project_documents`.",
       ].join("\n"),
       structured: {
-        sessionComments: "ready" as const,
+        sessionDocuments: "ready" as const,
         workspaceId: probe.workspaceId ?? data.workspaceId,
         sessionFilePath: this.store.filePath,
       },

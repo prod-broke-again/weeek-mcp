@@ -8,13 +8,15 @@ export function createSessionImportTool(deps: AppDeps): McpTool {
     name: "weeek_session_import",
     title: "Import Weeek browser session",
     description:
-      "Save browser session JSON (from weeek_auth_status console snippet on app.weeek.net) so the server can read task comments. Paste the full JSON { workspaceId, cookie }. Probes the private API after save.",
+      "Save browser session JSON (from weeek_auth_status console snippet on app.weeek.net) so the server can read project documents (weeek_get_project_documents). Paste the full JSON { workspaceId, cookie }. Probes the private API after save.",
     tier: "read",
     inputSchema: z.object({
       payload: z
         .string()
         .min(1)
-        .describe("JSON from console snippet: { workspaceId, cookie } or a Cookie header string (needs WEEEK_WORKSPACE_ID)"),
+        .describe(
+          "JSON from console snippet: { workspaceId, cookie } or a Cookie header string (needs WEEEK_WORKSPACE_ID)",
+        ),
     }),
     execute: async (input) => {
       const result = await deps.importSession.execute(input);

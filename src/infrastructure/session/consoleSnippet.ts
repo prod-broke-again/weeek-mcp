@@ -52,9 +52,9 @@ export const WEEEK_SESSION_CONSOLE_SNIPPET = String.raw`(() => {
 
 export function authOnboardingMarkdown(sessionFilePath: string): string {
   return [
-    "## Session required for task comments",
+    "## Session required for project documents",
     "",
-    "Comments need a browser session cookie. `weeek_session` is **HttpOnly**, so a simple `document.cookie` snippet will not see it.",
+    "Project documents (`weeek_get_project_documents`) need a browser session cookie because Weeek Docs are not in the Public API. `weeek_session` is **HttpOnly**, so a simple `document.cookie` snippet will not see it.",
     "",
     "### Steps (Network → Cookie)",
     "1. Open https://app.weeek.net and log in",

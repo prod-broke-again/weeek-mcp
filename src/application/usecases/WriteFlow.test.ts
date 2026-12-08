@@ -1,13 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 import type { DirectoryRepository } from "../../domain/ports/DirectoryRepository.js";
 import type { TaskRepository } from "../../domain/ports/TaskRepository.js";
-import type { Task } from "../../domain/task/entities.js";
-import { PendingWriteStore } from "../../infrastructure/write/PendingWriteStore.js";
-import { ConfirmWrite } from "./ConfirmWrite.js";
-import { ProposeMoveTask } from "./ProposeMoveTask.js";
-import { ProposeUpdateTask } from "./ProposeUpdateTask.js";
 import type { ProjectRepository } from "../../domain/ports/ProjectRepository.js";
+import type { NameResolver } from "../enrichment/NameResolver.js";
+import type { Task } from "../../domain/task/entities.js";
 import type { Config } from "../../infrastructure/config/Config.js";
+import { CreateTask } from "./CreateTask.js";
+import { UpdateTask } from "./UpdateTask.js";
+import { MoveTask } from "./MoveTask.js";
+import { DeleteTask } from "./DeleteTask.js";
+import { AddComment } from "./AddComment.js";
+import { DeleteComment } from "./DeleteComment.js";
 
 const task: Task = {
   id: 42,
@@ -53,6 +56,22 @@ function taskRepository(): TaskRepository {
     setBoard: vi.fn(async () => undefined),
     setBoardColumn: vi.fn(async () => undefined),
     addLocation: vi.fn(async () => undefined),
+    getComments: vi.fn(async () => ({
+      taskId: 42,
+      comments: [],
+      hasMore: false,
+      limit: 50,
+      offset: 0,
+    })),
+    createComment: vi.fn(async (_taskId, input) => ({
+      id: 777,
+      parentId: input.parentId ?? null,
+      authorId: "user-1",
+      markdown: input.markdown,
+      createdAt: "2026-12-08T03:00:00Z",
+      updatedAt: "2026-12-08T03:00:00Z",
+    })),
+    deleteComment: vi.fn(async () => undefined),
   };
 }
 
@@ -66,31 +85,59 @@ const directory = {
   })),
 } as unknown as DirectoryRepository;
 
-const config = { readOnlyProjects: [],
-  pendingWritesDir: '/tmp/weeek-pending', writeProjects: [] } as unknown as Config;
+const names = {
+  resolveUsers: vi.fn(async () => ({ "user-1": "Evgeny" })),
+} as unknown as NameResolver;
 
-describe("guarded write flow", () => {
-  it("proposal only reads and does not mutate", async () => {
+const projects = {
+  byId: vi.fn(async () => ({ id: 2, name: "АЧПП" })),
+  boards: vi.fn(async () => [{ id: 3, name: "Сайт", projectId: 2 }]),
+  columns: vi.fn(async () => [
+    { id: 7, name: "Информация/Заметки", boardId: 3 },
+    { id: 8, name: "В работе", boardId: 3 },
+    { id: 10, name: "На проверку", boardId: 3 },
+  ]),
+} as unknown as ProjectRepository;
+
+const config = {
+  readOnlyProjects: [],
+  writeProjects: [],
+  projectAliases: {},
+} as unknown as Config;
+
+describe("direct write flow", () => {
+  it("create_task creates task directly and returns location + url", async () => {
     const tasks = taskRepository();
-    const pending = new PendingWriteStore();
-    const result = await new ProposeUpdateTask(tasks, config, pending).execute({
+    const result = await new CreateTask(tasks, projects, directory, config).execute({
+      title: "New task",
+      project: 2,
+      boardColumnId: 8,
+    });
+
+    expect(tasks.create).toHaveBeenCalledOnce();
+    expect(result.structured.status).toBe("created");
+    expect(result.markdown).toContain("Location: project #2 / board #3 / column #8");
+  });
+
+  it("update_task mutates directly in one step", async () => {
+    const tasks = taskRepository();
+    const result = await new UpdateTask(tasks, directory, config).execute({
       taskId: 42,
       title: "New title",
     });
 
     expect(tasks.byId).toHaveBeenCalledWith(42);
-    expect(tasks.update).not.toHaveBeenCalled();
-    expect(result.structured.confirmationToken).toEqual(expect.any(String));
-    expect(result.markdown).toContain("No change has been made");
+    expect(tasks.update).toHaveBeenCalledOnce();
+    expect(tasks.update).toHaveBeenCalledWith(42, { title: "New title" });
+    expect(result.structured.status).toBe("updated");
   });
 
   it("blocks writes outside the read project whitelist", async () => {
     const tasks = taskRepository();
-    const pending = new PendingWriteStore();
     const blockedConfig = { readOnlyProjects: [99], writeProjects: [] } as unknown as Config;
 
     await expect(
-      new ProposeUpdateTask(tasks, blockedConfig, pending).execute({
+      new UpdateTask(tasks, directory, blockedConfig).execute({
         taskId: 42,
         title: "New title",
       }),
@@ -100,41 +147,18 @@ describe("guarded write flow", () => {
 
   it("blocks writes outside the write project whitelist", async () => {
     const tasks = taskRepository();
-    const pending = new PendingWriteStore();
     const blockedConfig = {
       readOnlyProjects: [2, 5],
       writeProjects: [5],
     } as unknown as Config;
 
     await expect(
-      new ProposeUpdateTask(tasks, blockedConfig, pending).execute({
+      new UpdateTask(tasks, directory, blockedConfig).execute({
         taskId: 42,
         title: "New title",
       }),
     ).rejects.toThrow(/outside WEEEK_WRITE_PROJECTS/);
     expect(tasks.update).not.toHaveBeenCalled();
-  });
-
-  it("confirmation mutates exactly once", async () => {
-    const tasks = taskRepository();
-    const pending = new PendingWriteStore();
-    const proposal = await new ProposeUpdateTask(tasks, config, pending).execute({
-      taskId: 42,
-      title: "New title",
-    });
-    const confirm = new ConfirmWrite(tasks, directory, pending);
-
-    const result = await confirm.execute({
-      confirmationToken: proposal.structured.confirmationToken,
-    });
-
-    expect(tasks.update).toHaveBeenCalledOnce();
-    expect(tasks.update).toHaveBeenCalledWith(42, { title: "New title" });
-    expect(result.structured.status).toBe("updated");
-    await expect(
-      confirm.execute({ confirmationToken: proposal.structured.confirmationToken }),
-    ).rejects.toThrow(/already used/i);
-    expect(tasks.update).toHaveBeenCalledOnce();
   });
 
   it("move_task calls setBoardColumn after setBoard even when project is also provided", async () => {
@@ -159,25 +183,12 @@ describe("guarded write flow", () => {
         callOrder.push("setBoardColumn");
       }),
     };
-    const projects = {
-      byId: vi.fn(async () => ({ id: 2, title: "АЧПП" })),
-      boards: vi.fn(async () => [{ id: 3, name: "Сайт", projectId: 2 }]),
-      columns: vi.fn(async () => [
-        { id: 7, name: "Информация/Заметки", boardId: 3 },
-        { id: 10, name: "На проверку", boardId: 3 },
-      ]),
-    } as unknown as ProjectRepository;
-    const pending = new PendingWriteStore();
 
-    const proposal = await new ProposeMoveTask(tasks, projects, config, pending).execute({
+    const result = await new MoveTask(tasks, projects, directory, config).execute({
       taskId: 42,
       project: 2,
       boardId: 3,
       boardColumnId: 10,
-    });
-    const confirm = new ConfirmWrite(tasks, directory, pending);
-    const result = await confirm.execute({
-      confirmationToken: proposal.structured.confirmationToken,
     });
 
     expect(callOrder).toEqual(["addLocation", "setBoard", "setBoardColumn"]);
@@ -188,5 +199,47 @@ describe("guarded write flow", () => {
       boardId: 3,
       boardColumnId: 10,
     });
+  });
+
+  it("delete_task checks whitelist and deletes task", async () => {
+    const tasks = taskRepository();
+    const result = await new DeleteTask(tasks, config).execute({ taskId: 42 });
+
+    expect(tasks.delete).toHaveBeenCalledWith(42);
+    expect(result.structured.status).toBe("deleted");
+  });
+
+  it("add_comment checks whitelist and creates comment via Public API", async () => {
+    const tasks = taskRepository();
+    const result = await new AddComment(tasks, names, config).execute({
+      taskId: 42,
+      markdown: "Готово!",
+      parentId: 100,
+    });
+
+    expect(tasks.createComment).toHaveBeenCalledWith(42, {
+      markdown: "Готово!",
+      parentId: 100,
+    });
+    expect(result.markdown).toContain("Comment #777 added");
+    expect(result.markdown).toContain("Evgeny");
+    expect(result.structured.operation).toBe("add_comment");
+  });
+
+  it("delete_comment checks whitelist and deletes comment via Public API", async () => {
+    const tasks = taskRepository();
+    const blockedConfig = {
+      readOnlyProjects: [2, 5],
+      writeProjects: [5],
+    } as unknown as Config;
+
+    await expect(
+      new DeleteComment(tasks, blockedConfig).execute({ taskId: 42, commentId: 777 }),
+    ).rejects.toThrow(/outside WEEEK_WRITE_PROJECTS/);
+    expect(tasks.deleteComment).not.toHaveBeenCalled();
+
+    const result = await new DeleteComment(tasks, config).execute({ taskId: 42, commentId: 777 });
+    expect(tasks.deleteComment).toHaveBeenCalledWith(42, 777);
+    expect(result.structured.status).toBe("deleted");
   });
 });

@@ -8,7 +8,7 @@ export function createGetTaskTool(deps: AppDeps): McpTool {
     name: "weeek_get_task",
     title: "Get Weeek task",
     description:
-      "Full task card: description, assignees/tags/board by name, custom fields, time entries, attachment ids, and comments when a browser session is imported (see weeek_auth_status). Use weeek_read_attachment for files; weeek_get_task_comments for comments-only; weeek_get_task_tree for subtasks.",
+      "Full task card: description, assignees/tags/board by name, custom fields, time entries, attachment ids, and comments via Public API. Use weeek_read_attachment for files; weeek_get_task_comments for paginated comments; weeek_get_task_tree for subtasks.",
     tier: "read",
     inputSchema: z.object({
       taskId: z.number().int().positive().describe("Numeric task id"),

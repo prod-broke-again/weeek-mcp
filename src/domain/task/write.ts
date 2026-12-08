@@ -1,6 +1,5 @@
 import type {
   BoardColumnId,
-  BoardId,
   Priority,
   ProjectId,
   TagId,
@@ -45,40 +44,4 @@ export interface AddTaskLocationInput {
   boardColumnId?: BoardColumnId | null;
   after?: TaskId;
   before?: TaskId;
-}
-
-export type PendingWriteIntent =
-  | {
-      kind: "create_task";
-      payload: {
-        create: CreateTaskInput;
-        postCreateUpdate?: UpdateTaskInput;
-      };
-      preview: string;
-    }
-  | {
-      kind: "update_task";
-      payload: { taskId: TaskId; changes: UpdateTaskInput };
-      preview: string;
-    }
-  | {
-      kind: "move_task";
-      payload: {
-        taskId: TaskId;
-        projectId?: ProjectId;
-        boardId?: BoardId;
-        boardColumnId?: BoardColumnId;
-      };
-      preview: string;
-    }
-  | {
-      kind: "delete_task";
-      payload: { taskId: TaskId };
-      preview: string;
-    };
-
-export interface StoredWriteIntent {
-  intent: PendingWriteIntent;
-  createdAt: string;
-  expiresAt: string;
 }

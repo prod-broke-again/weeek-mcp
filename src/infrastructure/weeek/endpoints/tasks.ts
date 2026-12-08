@@ -11,6 +11,15 @@ export const taskById = (id: number) => ({
   envelopeKey: "task" as const,
 });
 
+export const taskComments = (taskId: number) => ({
+  path: `/tm/tasks/${taskId}/comments`,
+  envelopeKey: "comment" as const,
+});
+
+export const taskCommentById = (taskId: number, commentId: number) => ({
+  path: `/tm/tasks/${taskId}/comments/${commentId}`,
+});
+
 export function serializeTaskFilter(filter: TaskFilter): Record<
   string,
   string | number | boolean | Array<string | number> | undefined

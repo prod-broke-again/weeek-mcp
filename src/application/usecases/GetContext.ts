@@ -10,7 +10,7 @@ export class GetContext {
     private readonly directory: DirectoryRepository,
     private readonly projects: ProjectRepository,
     private readonly config: Config,
-    private readonly comments: SessionCommentRepository,
+    private readonly sessionProbe: SessionCommentRepository,
   ) {}
 
   async execute() {
@@ -18,10 +18,10 @@ export class GetContext {
       this.directory.me(),
       this.directory.workspace(),
       this.projects.list(),
-      this.comments.probe().then((p) => p.ok),
+      this.sessionProbe.probe().then((p) => p.ok),
     ]);
 
-    const sessionComments = sessionReady ? "ready" : "missing";
+    const sessionDocuments = sessionReady ? "ready" : "missing";
 
     const markdown = [
       "# Weeek MCP context",
@@ -38,17 +38,17 @@ export class GetContext {
             : "(any readable project)"
       }`,
       `**Write tools:** ${this.config.allowWrite ? "enabled" : "disabled (WEEEK_ALLOW_WRITE=false)"}`,
-      `**Session comments:** ${sessionComments}${sessionComments === "missing" ? " — call `weeek_auth_status`" : ""}`,
+      `**Browser session (for project documents):** ${sessionDocuments}${sessionDocuments === "missing" ? " — call `weeek_auth_status`" : ""}`,
       `**Max attachment:** ${this.config.maxAttachmentBytes} bytes`,
       "",
       "## Write policy",
-      "- Never create, edit, move, or delete a task unless the user explicitly asked for that exact change.",
-      "- Write flow is always: `weeek_propose_*` → show preview → wait for explicit user confirmation → `weeek_confirm_write`.",
-      "- Never call `weeek_confirm_write` on your own initiative. Tokens are single-use and expire.",
+      "- Call write tools only after the user explicitly asked for this change or confirmed your proposal (“да” / “yes”).",
+      "- Never create, edit, move, or delete tasks or comments on your own initiative.",
+      "- Write tools (`weeek_create_task`, `weeek_update_task`, `weeek_move_task`, `weeek_delete_task`, `weeek_add_comment`, `weeek_delete_comment`) execute directly in one step; a second confirmation is not required.",
       "",
       "## API limits (honest)",
-      "- Task comments: via browser session only (not Public API)",
-      "- No Weeek Docs / Wiki in Public API — only task attachments",
+      "- Task comments (read/create/delete): official Weeek Public API (no browser session needed)",
+      "- Project documents / Knowledge Base (`weeek_get_project_documents`): via browser session only (not in Public API)",
       "- Attachment URLs (service=weeek) expire in ~1 hour",
       "",
       "## Projects",
@@ -56,7 +56,7 @@ export class GetContext {
       "",
       "## Suggested next calls",
       "1. `weeek_search_tasks` — find work",
-      "2. `weeek_get_task` — full card + comments (if session ready) + attachment ids",
+      "2. `weeek_get_task` — full card + comments + attachment ids",
       "3. `weeek_read_attachment` — view image/text",
     ].join("\n");
 
@@ -69,7 +69,7 @@ export class GetContext {
         readOnlyProjects: this.config.readOnlyProjects,
         writeProjects: this.config.writeProjects,
         allowWrite: this.config.allowWrite,
-        sessionComments,
+        sessionDocuments,
         projects: projects.map((p) => ({
           id: p.id,
           name: p.name,
@@ -77,12 +77,12 @@ export class GetContext {
           isDefault: this.config.defaultProjectId === p.id,
         })),
         capabilities: {
-          comments: sessionReady,
-          weeekDocs: false,
+          comments: true,
+          weeekDocs: sessionReady,
           attachments: true,
           write: this.config.allowWrite,
         },
-        writeFlow: "propose_confirm",
+        writeFlow: "direct",
       },
     };
   }

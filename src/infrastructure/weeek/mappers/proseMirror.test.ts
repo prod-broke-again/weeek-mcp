@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { proseMirrorToMarkdown, proseMirrorToText } from "./proseMirror.js";
-import { mapTaskCommentsResponse } from "./commentMapper.js";
+import { mapTaskCommentsPage } from "./commentMapper.js";
 
 const olgaCommentDoc = {
   type: "doc",
@@ -171,55 +171,43 @@ describe("proseMirrorToMarkdown", () => {
   });
 });
 
-describe("mapTaskCommentsResponse", () => {
-  it("maps private task envelope comments", () => {
-    const result = mapTaskCommentsResponse(253, {
-      success: true,
-      task: {
-        id: 253,
-        commentsCount: 2,
+describe("mapTaskCommentsPage", () => {
+  it("maps Public API task comments page", () => {
+    const result = mapTaskCommentsPage(
+      253,
+      {
         comments: [
           {
             id: 129,
             parentId: null,
-            userId: "9fc86b36-302f-4170-9ea1-b6c426b09f43",
-            sentAt: "2026-07-29T10:58:20Z",
-            isUpdated: false,
-            user: {
-              id: "9fc86b36-302f-4170-9ea1-b6c426b09f43",
-              email: "bajwa@yandex.ru",
-              name: "Olga Bajwa",
-            },
-            content: { data: olgaCommentDoc, version: 1 },
+            authorId: "9fc86b36-302f-4170-9ea1-b6c426b09f43",
+            markdown: "У Сергея Кочегарова рассинхрон статусов.",
+            createdAt: "2026-07-29T10:58:20Z",
+            updatedAt: "2026-07-29T10:58:20Z",
           },
           {
             id: 130,
-            parentId: null,
-            userId: "9fc86b36-302f-4170-9ea1-b6c426b09f43",
-            sentAt: "2026-07-29T10:59:51Z",
-            isUpdated: false,
-            user: { name: "Olga Bajwa", email: "bajwa@yandex.ru" },
-            content: {
-              data: {
-                type: "doc",
-                content: [
-                  {
-                    type: "paragraph",
-                    content: [{ type: "text", text: "Он не может добавить страницу практики" }],
-                  },
-                ],
-              },
-            },
+            parentId: 129,
+            authorId: "9fc86b36-302f-4170-9ea1-b6c426b09f43",
+            markdown: "Он не может добавить страницу практики",
+            createdAt: "2026-07-29T10:59:51Z",
+            updatedAt: "2026-07-29T11:00:00Z",
           },
         ],
+        hasMore: true,
       },
-    });
+      50,
+      0,
+    );
 
-    expect(result.commentsCount).toBe(2);
+    expect(result.taskId).toBe(253);
+    expect(result.hasMore).toBe(true);
+    expect(result.limit).toBe(50);
+    expect(result.offset).toBe(0);
     expect(result.comments).toHaveLength(2);
-    expect(result.comments[0]?.authorName).toBe("Olga Bajwa");
-    expect(result.comments[0]?.text).toContain("рассинхрон");
-    expect(result.comments[0]?.images).toHaveLength(1);
-    expect(result.comments[1]?.text).toContain("страницу практики");
+    expect(result.comments[0]?.authorId).toBe("9fc86b36-302f-4170-9ea1-b6c426b09f43");
+    expect(result.comments[0]?.markdown).toContain("рассинхрон");
+    expect(result.comments[1]?.parentId).toBe(129);
+    expect(result.comments[1]?.markdown).toContain("страницу практики");
   });
 });

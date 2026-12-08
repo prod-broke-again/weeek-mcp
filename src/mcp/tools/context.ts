@@ -8,7 +8,7 @@ export function createContextTool(deps: AppDeps): McpTool {
     name: "weeek_context",
     title: "Weeek context",
     description:
-      "FIRST CALL. Returns who you are, workspace, visible projects/aliases, default project, and API limits (no comments, no Weeek Docs). Use before searching tasks.",
+      "FIRST CALL. Returns who you are, workspace, visible projects/aliases, default project, write policy, and API limits (task comments via Public API; project documents via browser session). Use before searching tasks.",
     tier: "read",
     inputSchema: z.object({}),
     execute: async () => {

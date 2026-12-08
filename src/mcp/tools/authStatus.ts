@@ -8,7 +8,7 @@ export function createAuthStatusTool(deps: AppDeps): McpTool {
     name: "weeek_auth_status",
     title: "Weeek session auth status",
     description:
-      "Check whether a browser session is configured for reading task comments (private API). If missing, returns a DevTools console snippet to copy cookies, then use weeek_session_import.",
+      "Check whether a browser session is configured for reading project documents (weeek_get_project_documents, private API). Task comments use the official Public API and do not need a browser session. If missing, returns a DevTools console snippet to copy cookies, then use weeek_session_import.",
     tier: "read",
     inputSchema: z.object({}),
     execute: async () => {

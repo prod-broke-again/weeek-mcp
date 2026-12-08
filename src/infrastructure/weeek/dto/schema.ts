@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/user/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get profile */
+        get: operations["get-profile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ws": {
         parameters: {
             query?: never;
@@ -11,11 +28,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get workspace info
-         * @description Get workspace info for current token
-         */
-        get: operations["get-ws"];
+        /** Get workspace */
+        get: operations["get-workspace"];
         put?: never;
         post?: never;
         delete?: never;
@@ -31,11 +45,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get workspace members
-         * @description Get workspace members for current workspace
-         */
-        get: operations["get-ws-members"];
+        /** Get workspace members */
+        get: operations["get-workspace-members"];
         put?: never;
         post?: never;
         delete?: never;
@@ -51,69 +62,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Tag list */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                            tags?: {
-                                /** Format: int64 */
-                                id: number;
-                                title: string;
-                                color: string;
-                            }[];
-                        };
-                    };
-                };
-            };
-        };
+        /** Get tags */
+        get: operations["get-tags"];
         put?: never;
         /** Create tag */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        title: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                            tag?: {
-                                /** Format: int64 */
-                                id: number;
-                                title: string;
-                                color: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-tag"];
         delete?: never;
         options?: never;
         head?: never;
@@ -127,74 +80,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Tag */
-        get: {
-            parameters: {
-                query?: never;
-                header?: {
-                    "Content-Type"?: string;
-                };
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            tag: {
-                                /** Format: int64 */
-                                id: number;
-                                title: string;
-                                color: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        /** Get tag */
+        get: operations["get-tag"];
         /** Update tag */
-        put: {
-            parameters: {
-                query?: never;
-                header?: {
-                    "Content-Type"?: string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        title: string;
-                        color: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-tag"];
         post?: never;
         /** Delete tag */
-        delete: operations["delete-ws-tags-2"];
+        delete: operations["delete-tag"];
         options?: never;
         head?: never;
         patch?: never;
@@ -208,96 +100,10 @@ export interface paths {
             cookie?: never;
         };
         /** Get global custom fields */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": Record<string, never>;
-                    };
-                };
-            };
-        };
+        get: operations["get-global-custom-fields"];
         put?: never;
         /** Create global custom field */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name?: string | null;
-                        /** @enum {string} */
-                        type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                        config?: {
-                            /** @enum {string} */
-                            type: "number" | "currency" | "percent";
-                            precision: number | null;
-                            /**
-                             * @description Required if type = currency
-                             * @enum {number}
-                             */
-                            currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                        } | {
-                            /** @enum {string} */
-                            type: "radio" | "checbox";
-                        };
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            customField: {
-                                /** Format: uuid */
-                                readonly id?: string;
-                                name?: string | null;
-                                /** @enum {string} */
-                                type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
-                                options: {
-                                    /** Format: uuid */
-                                    readonly id?: string;
-                                    name: string;
-                                    /** @enum {string} */
-                                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                                }[];
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-global-custom-field"];
         delete?: never;
         options?: never;
         head?: never;
@@ -313,100 +119,10 @@ export interface paths {
         };
         get?: never;
         /** Update global custom field */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name?: string | null;
-                        config?: {
-                            /** @enum {string} */
-                            type: "number" | "currency" | "percent";
-                            precision: number | null;
-                            /**
-                             * @description Required if type = currency
-                             * @enum {number}
-                             */
-                            currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                        } | {
-                            /** @enum {string} */
-                            type: "radio" | "checbox";
-                        };
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            customField: {
-                                /** Format: uuid */
-                                readonly id?: string;
-                                name?: string | null;
-                                /** @enum {string} */
-                                type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
-                                options: {
-                                    /** Format: uuid */
-                                    readonly id?: string;
-                                    name: string;
-                                    /** @enum {string} */
-                                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                                }[];
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-global-custom-field"];
         post?: never;
         /** Delete global custom field */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["delete-global-custom-field"];
         options?: never;
         head?: never;
         patch?: never;
@@ -422,35 +138,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Transfer global custom field to project */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        projectId: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["transfer-global-custom-field-to-project"];
         delete?: never;
         options?: never;
         head?: never;
@@ -467,35 +155,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Transfer global custom field to board */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        boardId: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["transfer-global-custom-field-to-board"];
         delete?: never;
         options?: never;
         head?: never;
@@ -512,49 +172,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Create global custom field option */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    custom_field_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        /** @enum {string} */
-                        color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "turquoise" | "green" | "light_green" | "dark_yellow" | "yellow";
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            option: {
-                                /** Format: uuid */
-                                readonly id?: string;
-                                name: string;
-                                /** @enum {string} */
-                                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                            };
-                            "": {
-                                id: string;
-                                name: string;
-                                color: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-global-custom-field-option"];
         delete?: never;
         options?: never;
         head?: never;
@@ -570,71 +188,10 @@ export interface paths {
         };
         get?: never;
         /** Update global custom field option */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    custom_field_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        /** @enum {string} */
-                        color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "turquoise" | "green" | "light_green" | "dark_yellow" | "yellow";
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            option: {
-                                /** Format: uuid */
-                                readonly id?: string;
-                                name: string;
-                                /** @enum {string} */
-                                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-global-custom-field-option"];
         post?: never;
         /** Delete global custom field option */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    custom_field_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["delete-global-custom-field-option"];
         options?: never;
         head?: never;
         patch?: never;
@@ -650,45 +207,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Move global custom field option */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    custom_field_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: uuid
-                         * @description An custom field option id after which should be moved. Cannot be provided together with before.
-                         */
-                        after: string;
-                        /**
-                         * Format: uuid
-                         * @description An custom field option id before which should be moved. Cannot be provided together with after.
-                         */
-                        before: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["move-global-custom-field-option"];
         delete?: never;
         options?: never;
         head?: never;
@@ -703,76 +222,10 @@ export interface paths {
             cookie?: never;
         };
         /** Get portfolios */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Search by portfolio name */
-                    search?: string;
-                    parentId?: number;
-                    limit?: number;
-                    offset?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            data: {
-                                id: number;
-                                name: string;
-                                parentId?: number | null;
-                                isPrivate: boolean;
-                            }[];
-                            hasMore: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        get: operations["get-portfolios"];
         put?: never;
         /** Create portfolio */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        parentId?: number | null;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            data: {
-                                id: number;
-                                name: string;
-                                parentId?: number | null;
-                                isPrivate: boolean;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-portfolio"];
         delete?: never;
         options?: never;
         head?: never;
@@ -787,96 +240,12 @@ export interface paths {
             cookie?: never;
         };
         /** Get portfolio */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            data: {
-                                id: number;
-                                name: string;
-                                parentId?: number | null;
-                                isPrivate: boolean;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        get: operations["get-portfolio"];
         /** Update portfolio */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            data: {
-                                id: number;
-                                name: string;
-                                parentId?: number | null;
-                                isPrivate: boolean;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-portfolio"];
         post?: never;
         /** Delete portfolio */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["delete-portfolio"];
         options?: never;
         head?: never;
         patch?: never;
@@ -889,142 +258,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get project list */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                            projects?: {
-                                id?: number;
-                                name?: string;
-                                logoLink?: string | null;
-                                description?: string | null;
-                                color?: string;
-                                /** @enum {integer} */
-                                status?: 1 | 2;
-                                /** @description You must use 0 or 1 instead of false or true */
-                                isPrivate?: boolean;
-                                portfolioId?: number | null;
-                                team?: string[];
-                                customFields?: {
-                                    /** Format: uuid */
-                                    readonly id?: string;
-                                    name?: string | null;
-                                    /** @enum {string} */
-                                    type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                                    config?: {
-                                        /** @enum {string} */
-                                        type: "number" | "currency" | "percent";
-                                        precision: number | null;
-                                        /**
-                                         * @description Required if type = currency
-                                         * @enum {number}
-                                         */
-                                        currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "radio" | "checbox";
-                                    };
-                                    options: {
-                                        /** Format: uuid */
-                                        readonly id?: string;
-                                        name: string;
-                                        /** @enum {string} */
-                                        color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                                    }[];
-                                }[];
-                            }[];
-                        };
-                    };
-                };
-            };
-        };
+        /** Get projects */
+        get: operations["get-projects"];
         put?: never;
         /** Create project */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        logo?: string | null;
-                        /** @description You must use 0 or 1 instead of false or true */
-                        isPrivate: boolean;
-                        description?: string | null;
-                        portfolioId?: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                            project?: {
-                                id?: number;
-                                name?: string;
-                                logoLink?: string | null;
-                                description?: string | null;
-                                color?: string;
-                                /** @enum {integer} */
-                                status?: 1 | 2;
-                                /** @description You must use 0 or 1 instead of false or true */
-                                isPrivate?: boolean;
-                                portfolioId?: number | null;
-                                team?: string[];
-                                customFields?: {
-                                    /** Format: uuid */
-                                    readonly id?: string;
-                                    name?: string | null;
-                                    /** @enum {string} */
-                                    type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                                    config?: {
-                                        /** @enum {string} */
-                                        type: "number" | "currency" | "percent";
-                                        precision: number | null;
-                                        /**
-                                         * @description Required if type = currency
-                                         * @enum {number}
-                                         */
-                                        currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "radio" | "checbox";
-                                    };
-                                    options: {
-                                        /** Format: uuid */
-                                        readonly id?: string;
-                                        name: string;
-                                        /** @enum {string} */
-                                        color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                                    }[];
-                                }[];
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-project"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1039,66 +277,12 @@ export interface paths {
             cookie?: never;
         };
         /** Get project */
-        get: operations["get-tm-projects-id"];
-        /** Update project info */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        logo?: string | null;
-                        /** @description You must use 0 or 1 instead of false or true */
-                        isPrivate: boolean;
-                        color?: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        get: operations["get-project"];
+        /** Update project */
+        put: operations["update-project"];
         post?: never;
         /** Delete project */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["delete-project"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1114,33 +298,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Archive project */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "text/plain": string;
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["archive-project"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1156,34 +314,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Un Archive project */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "text/plain": string;
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        /** Unarchive project */
+        post: operations["unarchive-project"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1200,77 +332,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Create a custom field */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    project_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name?: string | null;
-                        /** @enum {string} */
-                        type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                        config?: {
-                            /** @enum {string} */
-                            type: "number" | "currency" | "percent";
-                            precision: number | null;
-                            /**
-                             * @description Required if type = currency
-                             * @enum {number}
-                             */
-                            currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                        } | {
-                            /** @enum {string} */
-                            type: "radio" | "checbox";
-                        };
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            customField: {
-                                /** Format: uuid */
-                                readonly id?: string;
-                                name?: string | null;
-                                /** @enum {string} */
-                                type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
-                                options: {
-                                    /** Format: uuid */
-                                    readonly id?: string;
-                                    name: string;
-                                    /** @enum {string} */
-                                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                                }[];
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-project-custom-field"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1286,102 +348,10 @@ export interface paths {
         };
         get?: never;
         /** Update a custom field */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    project_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name?: string | null;
-                        config?: {
-                            /** @enum {string} */
-                            type: "number" | "currency" | "percent";
-                            precision: number | null;
-                            /**
-                             * @description Required if type = currency
-                             * @enum {number}
-                             */
-                            currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                        } | {
-                            /** @enum {string} */
-                            type: "radio" | "checbox";
-                        };
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            customField: {
-                                /** Format: uuid */
-                                readonly id?: string;
-                                name?: string | null;
-                                /** @enum {string} */
-                                type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
-                                options: {
-                                    /** Format: uuid */
-                                    readonly id?: string;
-                                    name: string;
-                                    /** @enum {string} */
-                                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                                }[];
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-project-custom-field"];
         post?: never;
         /** Delete a custom field */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    project_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["delete-project-custom-field"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1397,30 +367,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Transfer custom field to task manager */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    project_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["transfer-project-custom-field-to-task-manager"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1437,36 +384,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Transfer custom field to project */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    project_id: number;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        projectId: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["transfer-project-custom-field-to-project"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1483,36 +401,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Transfer custom field to board */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    project_id: number;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        boardId: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["transfer-project-custom-field-to-board"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1529,45 +418,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Create a custom field option */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    project_id: string;
-                    custom_field_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        /** @enum {string} */
-                        color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "turquoise" | "green" | "light_green" | "dark_yellow" | "yellow";
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            option: {
-                                /** Format: uuid */
-                                readonly id?: string;
-                                name: string;
-                                /** @enum {string} */
-                                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-project-custom-field-option"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1583,73 +434,10 @@ export interface paths {
         };
         get?: never;
         /** Update a custom field option */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    project_id: string;
-                    custom_field_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        /** @enum {string} */
-                        color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "turquoise" | "green" | "light_green" | "dark_yellow" | "yellow";
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            option: {
-                                /** Format: uuid */
-                                readonly id?: string;
-                                name: string;
-                                /** @enum {string} */
-                                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-project-custom-field-option"];
         post?: never;
         /** Delete a custom field option */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    project_id: string;
-                    custom_field_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["delete-project-custom-field-option"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1665,46 +453,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Move a custom field option */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    project_id: string;
-                    custom_field_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: uuid
-                         * @description An custom field option id after which should be moved. Cannot be provided together with before.
-                         */
-                        after: string;
-                        /**
-                         * Format: uuid
-                         * @description An custom field option id before which should be moved. Cannot be provided together with after.
-                         */
-                        before: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["move-project-custom-field-option"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1718,79 +467,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get board list */
-        get: {
-            parameters: {
-                query: {
-                    projectId: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                            boards?: {
-                                /** @description Unique identifier of the board within the workspace */
-                                id: number;
-                                /** @description Board name */
-                                name: string;
-                                /** @description The project ID to which the board belongs */
-                                projectId: number;
-                                /** @description Private board sign */
-                                isPrivate: boolean;
-                            }[];
-                        };
-                    };
-                };
-            };
-        };
+        /** Get boards */
+        get: operations["get-boards"];
         put?: never;
         /** Create board */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @description Board name */
-                        name: string;
-                        /** @description The project ID to which the board belongs */
-                        projectId: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Unique identifier of the board within the workspace */
-                            id: number;
-                            /** @description Board name */
-                            name: string;
-                            /** @description The project ID to which the board belongs */
-                            projectId: number;
-                            /** @description Private board sign */
-                            isPrivate: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-board"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1806,38 +487,10 @@ export interface paths {
         };
         get?: never;
         /** Update board */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-board"];
         post?: never;
         /** Delete board */
-        delete: operations["delete-tm-boards-id"];
+        delete: operations["delete-board"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1853,34 +506,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Move board */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @description Board ID after which the board should be placed. If null or omitted, the board will be placed at the top */
-                        upperBoardId?: number | null;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": Record<string, never>;
-                    };
-                };
-            };
-        };
+        post: operations["move-board"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1897,77 +523,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Create a custom field */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    board_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name?: string | null;
-                        /** @enum {string} */
-                        type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                        config?: {
-                            /** @enum {string} */
-                            type: "number" | "currency" | "percent";
-                            precision: number | null;
-                            /**
-                             * @description Required if type = currency
-                             * @enum {number}
-                             */
-                            currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                        } | {
-                            /** @enum {string} */
-                            type: "radio" | "checbox";
-                        };
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            customField: {
-                                /** Format: uuid */
-                                readonly id?: string;
-                                name?: string | null;
-                                /** @enum {string} */
-                                type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
-                                options: {
-                                    /** Format: uuid */
-                                    readonly id?: string;
-                                    name: string;
-                                    /** @enum {string} */
-                                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                                }[];
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-board-custom-field"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1983,102 +539,10 @@ export interface paths {
         };
         get?: never;
         /** Update a custom field */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    board_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name?: string | null;
-                        config?: {
-                            /** @enum {string} */
-                            type: "number" | "currency" | "percent";
-                            precision: number | null;
-                            /**
-                             * @description Required if type = currency
-                             * @enum {number}
-                             */
-                            currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                        } | {
-                            /** @enum {string} */
-                            type: "radio" | "checbox";
-                        };
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            customField: {
-                                /** Format: uuid */
-                                readonly id?: string;
-                                name?: string | null;
-                                /** @enum {string} */
-                                type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
-                                options: {
-                                    /** Format: uuid */
-                                    readonly id?: string;
-                                    name: string;
-                                    /** @enum {string} */
-                                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                                }[];
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-board-custom-field"];
         post?: never;
         /** Delete a custom field */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    board_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["delete-board-custom-field"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2094,30 +558,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Transfer custom field to task manager */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    board_id: number;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["transfer-board-custom-field-to-task-manager"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2134,36 +575,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Transfer custom field to project */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    board_id: number;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        projectId: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["transfer-board-custom-field-to-project"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2180,36 +592,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Transfer custom field to board */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    board_id: number;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        boardId: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["transfer-board-custom-field-to-board"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2226,45 +609,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Create a custom field option */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    board_id: string;
-                    custom_field_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        /** @enum {string} */
-                        color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "turquoise" | "green" | "light_green" | "dark_yellow" | "yellow";
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            option: {
-                                /** Format: uuid */
-                                readonly id?: string;
-                                name: string;
-                                /** @enum {string} */
-                                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-board-custom-field-option"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2280,48 +625,10 @@ export interface paths {
         };
         get?: never;
         /** Update a custom field option */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    board_id: string;
-                    custom_field_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        /** @enum {string} */
-                        color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "turquoise" | "green" | "light_green" | "dark_yellow" | "yellow";
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            option: {
-                                /** Format: uuid */
-                                readonly id?: string;
-                                name: string;
-                                /** @enum {string} */
-                                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-board-custom-field-option"];
         post?: never;
-        delete?: never;
+        /** Delete a custom field option */
+        delete: operations["delete-board-custom-field-option"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2337,46 +644,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Move a custom field option */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    board_id: string;
-                    custom_field_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: uuid
-                         * @description An custom field option id after which should be moved. Cannot be provided together with before.
-                         */
-                        after: string;
-                        /**
-                         * Format: uuid
-                         * @description An custom field option id before which should be moved. Cannot be provided together with after.
-                         */
-                        before: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["move-board-custom-field-option"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2391,69 +659,10 @@ export interface paths {
             cookie?: never;
         };
         /** Get board column list */
-        get: {
-            parameters: {
-                query?: {
-                    boardId?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                            boardColumns?: {
-                                id: number;
-                                name: string;
-                                boardId: number;
-                            }[];
-                        };
-                    };
-                };
-            };
-        };
+        get: operations["get-board-columns"];
         put?: never;
         /** Create board column */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        boardId: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                            boardColumn?: {
-                                id: number;
-                                name: string;
-                                boardId: number;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-board-column"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2469,38 +678,10 @@ export interface paths {
         };
         get?: never;
         /** Update board column */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-board-column"];
         post?: never;
         /** Delete board column */
-        delete: operations["delete-tm-board-columns-id"];
+        delete: operations["delete-board-column"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2516,35 +697,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Move board column */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        upperBoardColumnId: number | null;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["move-board-column"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2558,209 +711,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get tasks
-         * @description Get tasks
-         */
-        get: operations["get-tm-tasks"];
+        /** Get tasks */
+        get: operations["get-tasks"];
         put?: never;
         /** Create task */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        title?: string;
-                        description?: string | null;
-                        day?: string | null;
-                        parentId?: number | null;
-                        userId?: string | null;
-                        locations: {
-                            projectId: number;
-                            boardColumnId: number | null;
-                        }[];
-                        /** @enum {string} */
-                        type?: "action" | "meet" | "call";
-                        /** @enum {integer|null} */
-                        priority?: 0 | 1 | 2 | 3 | null;
-                        /**
-                         * @description Key-value object with custom field id and custom field value for the task
-                         *
-                         *     For example
-                         *
-                         *     ```
-                         *     "customFields" : {
-                         *         "<text_custom_field_id>": "Text value",
-                         *         "<boolean_custom_field_id>": true,
-                         *         "<datetime_custom_field_id>": "<ISO 8601 datetime string>",
-                         *         "<select_custom_field_id>": "<custom_field_option_id>"
-                         *         "<multiselect_custom_field_id>": ["<custom_field_option_id>"],
-                         *         "<member_custom_field_id>": ["<user_id>"],
-                         *         "<contact_custom_field_id>": "<contact_id>",
-                         *         "<link_custom_field_id>": "Link value",
-                         *         "<approval_custom_field_id>": ["<user_id>"]
-                         *     }
-                         *     ```
-                         */
-                        customFields?: Record<string, never>;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                            task?: {
-                                id?: number;
-                                parentId?: number | null;
-                                title?: string;
-                                description?: string | null;
-                                /** @description In minutes */
-                                duration?: number | null;
-                                overdue: number;
-                                /** @enum {string} */
-                                type?: "action" | "meet" | "call";
-                                /**
-                                 * @description 0 - Low
-                                 *     1 - Medium
-                                 *     2 - High
-                                 *     3 - Hold
-                                 */
-                                priority?: number | null;
-                                /** @description The parameter assumes values ​​of 0 or 1, instead of false or true */
-                                isCompleted?: boolean;
-                                isDeleted: boolean;
-                                /** @description ID of the user who created the task */
-                                authorId?: string;
-                                /** @description IDs of users who is executing the task */
-                                assignees?: string[] | null;
-                                locations: {
-                                    projectId: number;
-                                    boardId: number | null;
-                                    boardColumnId: number | null;
-                                }[];
-                                image?: string | null;
-                                /** @description You must use 0 or 1 instead of false or true */
-                                isPrivate?: boolean;
-                                /**
-                                 * Format: date
-                                 * @description Start date of the task in `Y-m-d` format
-                                 */
-                                startDate?: string | null;
-                                /**
-                                 * Format: date-time
-                                 * @description Start date of the task in ISO 8601 format
-                                 */
-                                startDateTime?: string | null;
-                                /**
-                                 * Format: date
-                                 * @description Due date of the task in `Y-m-d` format
-                                 */
-                                dueDate?: string | null;
-                                /**
-                                 * Format: date-time
-                                 * @description Due date of the task in ISO 8601 format
-                                 */
-                                dueDateTime?: string | null;
-                                /**
-                                 * Format: date-time
-                                 * @description Date the task was created in ISO 8601 format
-                                 */
-                                createdAt: string;
-                                /**
-                                 * Format: date-time
-                                 * @description Date the task was last updated in ISO 8601 format
-                                 */
-                                updatedAt: string;
-                                /**
-                                 * Format: date-time
-                                 * @description Date and time when the task was completed in `Y-m-d\TH:i:s\Z` format
-                                 */
-                                completedAt?: string | null;
-                                tags?: number[];
-                                subscribers?: string[];
-                                subTasks?: number[];
-                                timeEntries: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    /** Format: uuid */
-                                    userId: string;
-                                    /** @enum {integer} */
-                                    type: 1 | 2;
-                                    /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
-                                    isOvertime: boolean;
-                                    /**
-                                     * Format: date
-                                     * @description The day of entry. In `Y-m-d` format
-                                     */
-                                    date: string;
-                                    /** @description Time in minutes, cannot exceed 1440 */
-                                    duration: number;
-                                    durationSeconds: number;
-                                    comment: string;
-                                }[];
-                                customFields?: {
-                                    /** Format: uuid */
-                                    readonly id?: string;
-                                    name?: string | null;
-                                    /** @enum {string} */
-                                    type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                                    config?: {
-                                        /** @enum {string} */
-                                        type: "number" | "currency" | "percent";
-                                        precision: number | null;
-                                        /**
-                                         * @description Required if type = currency
-                                         * @enum {number}
-                                         */
-                                        currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "radio" | "checbox";
-                                    };
-                                    /** @description Only for select and multiselect custom fields */
-                                    options: {
-                                        /** Format: uuid */
-                                        readonly id?: string;
-                                        name: string;
-                                        /** @enum {string} */
-                                        color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                                    }[];
-                                    value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
-                                }[];
-                                attachments?: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    /** Format: uuid */
-                                    creatorId: string;
-                                    /** @enum {string} */
-                                    service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
-                                    name: string;
-                                    /**
-                                     * Format: uri
-                                     * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
-                                     */
-                                    url: string;
-                                    /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
-                                    size?: number;
-                                    /** Format: date-time */
-                                    createdAt: string;
-                                }[];
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-task"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2774,408 +729,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get one task info */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                            task?: {
-                                id?: number;
-                                parentId?: number | null;
-                                title?: string;
-                                description?: string | null;
-                                /** @description In minutes */
-                                duration?: number | null;
-                                overdue: number;
-                                /** @enum {string} */
-                                type?: "action" | "meet" | "call";
-                                /**
-                                 * @description 0 - Low
-                                 *     1 - Medium
-                                 *     2 - High
-                                 *     3 - Hold
-                                 */
-                                priority?: number | null;
-                                /** @description The parameter assumes values ​​of 0 or 1, instead of false or true */
-                                isCompleted?: boolean;
-                                isDeleted: boolean;
-                                /** @description ID of the user who created the task */
-                                authorId?: string;
-                                /** @description IDs of users who is executing the task */
-                                assignees?: string[] | null;
-                                locations: {
-                                    projectId: number;
-                                    boardId: number | null;
-                                    boardColumnId: number | null;
-                                }[];
-                                image?: string | null;
-                                /** @description You must use 0 or 1 instead of false or true */
-                                isPrivate?: boolean;
-                                /**
-                                 * Format: date
-                                 * @description Start date of the task in `Y-m-d` format
-                                 */
-                                startDate?: string | null;
-                                /**
-                                 * Format: date-time
-                                 * @description Start date of the task in ISO 8601 format
-                                 */
-                                startDateTime?: string | null;
-                                /**
-                                 * Format: date
-                                 * @description Due date of the task in `Y-m-d` format
-                                 */
-                                dueDate?: string | null;
-                                /**
-                                 * Format: date-time
-                                 * @description Due date of the task in ISO 8601 format
-                                 */
-                                dueDateTime?: string | null;
-                                /**
-                                 * Format: date-time
-                                 * @description Date the task was created in ISO 8601 format
-                                 */
-                                createdAt: string;
-                                /**
-                                 * Format: date-time
-                                 * @description Date the task was last updated in ISO 8601 format
-                                 */
-                                updatedAt: string;
-                                /**
-                                 * Format: date-time
-                                 * @description Date and time when the task was completed in `Y-m-d\TH:i:s\Z` format
-                                 */
-                                completedAt?: string | null;
-                                tags?: number[];
-                                subscribers?: string[];
-                                subTasks?: number[];
-                                timeEntries: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    /** Format: uuid */
-                                    userId: string;
-                                    /** @enum {integer} */
-                                    type: 1 | 2;
-                                    /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
-                                    isOvertime: boolean;
-                                    /**
-                                     * Format: date
-                                     * @description The day of entry. In `Y-m-d` format
-                                     */
-                                    date: string;
-                                    /** @description Time in minutes, cannot exceed 1440 */
-                                    duration: number;
-                                    durationSeconds: number;
-                                    comment: string;
-                                }[];
-                                customFields?: {
-                                    /** Format: uuid */
-                                    readonly id?: string;
-                                    name?: string | null;
-                                    /** @enum {string} */
-                                    type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                                    config?: {
-                                        /** @enum {string} */
-                                        type: "number" | "currency" | "percent";
-                                        precision: number | null;
-                                        /**
-                                         * @description Required if type = currency
-                                         * @enum {number}
-                                         */
-                                        currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "radio" | "checbox";
-                                    };
-                                    /** @description Only for select and multiselect custom fields */
-                                    options: {
-                                        /** Format: uuid */
-                                        readonly id?: string;
-                                        name: string;
-                                        /** @enum {string} */
-                                        color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                                    }[];
-                                    value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
-                                }[];
-                                attachments?: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    /** Format: uuid */
-                                    creatorId: string;
-                                    /** @enum {string} */
-                                    service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
-                                    name: string;
-                                    /**
-                                     * Format: uri
-                                     * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
-                                     */
-                                    url: string;
-                                    /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
-                                    size?: number;
-                                    /** Format: date-time */
-                                    createdAt: string;
-                                }[];
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        /** Get task */
+        get: operations["get-task"];
         /** Update a task */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        title?: string | null;
-                        /** @enum {integer|null} */
-                        priority?: 0 | 1 | 2 | 3 | null;
-                        /** @enum {string|null} */
-                        type?: "action" | "meet" | "call" | null;
-                        /**
-                         * Format: date
-                         * @description The start date of the task in Y-m-d format.
-                         *     Cannot be provided with startDateTime or dueDateTime
-                         */
-                        startDate?: string | null;
-                        /**
-                         * Format: date
-                         * @description The due date of the task in Y-m-d format. Cannot be provided with startDateTime or dueDateTime
-                         */
-                        dueDate?: string | null;
-                        /**
-                         * Format: date-time
-                         * @description The start datetime of the task in ISO 8601 format. Cannot be provided with startDate or dueDate
-                         */
-                        startDateTime?: string | null;
-                        /**
-                         * Format: date-time
-                         * @description The due datetime of the task in ISO 8601 format. Cannot be provided with startDate or dueDate
-                         */
-                        dueDateTime?: string | null;
-                        /** @description Time estimate in minutes */
-                        duration?: number | null;
-                        /** @description Array of tag ids */
-                        tags?: number[];
-                        /**
-                         * @description Key-value object with custom field id and custom field value for the task
-                         *
-                         *     For example
-                         *
-                         *     ```
-                         *     "customFields" : {
-                         *         "<text_custom_field_id>": "Text value",
-                         *         "<boolean_custom_field_id>": true,
-                         *         "<datetime_custom_field_id>": "<ISO 8601 datetime string>",
-                         *         "<select_custom_field_id>": "<custom_field_option_id>"
-                         *         "<multiselect_custom_field_id>": ["<custom_field_option_id>"],
-                         *         "<member_custom_field_id>": ["<user_id>"],
-                         *         "<contact_custom_field_id>": "<contact_id>",
-                         *         "<link_custom_field_id>": "Link value",
-                         *         "<approval_custom_field_id>": ["<user_id>"]
-                         *     }
-                         *     ```
-                         */
-                        customFields?: Record<string, never>;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                            task: {
-                                id?: number;
-                                parentId?: number | null;
-                                title?: string;
-                                description?: string | null;
-                                /** @description In minutes */
-                                duration?: number | null;
-                                overdue: number;
-                                /** @enum {string} */
-                                type?: "action" | "meet" | "call";
-                                /**
-                                 * @description 0 - Low
-                                 *     1 - Medium
-                                 *     2 - High
-                                 *     3 - Hold
-                                 */
-                                priority?: number | null;
-                                /** @description The parameter assumes values ​​of 0 or 1, instead of false or true */
-                                isCompleted?: boolean;
-                                isDeleted: boolean;
-                                /** @description ID of the user who created the task */
-                                authorId?: string;
-                                /** @description IDs of users who is executing the task */
-                                assignees?: string[] | null;
-                                locations: {
-                                    projectId: number;
-                                    boardId: number | null;
-                                    boardColumnId: number | null;
-                                }[];
-                                image?: string | null;
-                                /** @description You must use 0 or 1 instead of false or true */
-                                isPrivate?: boolean;
-                                /**
-                                 * Format: date
-                                 * @description Start date of the task in `Y-m-d` format
-                                 */
-                                startDate?: string | null;
-                                /**
-                                 * Format: date-time
-                                 * @description Start date of the task in ISO 8601 format
-                                 */
-                                startDateTime?: string | null;
-                                /**
-                                 * Format: date
-                                 * @description Due date of the task in `Y-m-d` format
-                                 */
-                                dueDate?: string | null;
-                                /**
-                                 * Format: date-time
-                                 * @description Due date of the task in ISO 8601 format
-                                 */
-                                dueDateTime?: string | null;
-                                /**
-                                 * Format: date-time
-                                 * @description Date the task was created in ISO 8601 format
-                                 */
-                                createdAt: string;
-                                /**
-                                 * Format: date-time
-                                 * @description Date the task was last updated in ISO 8601 format
-                                 */
-                                updatedAt: string;
-                                /**
-                                 * Format: date-time
-                                 * @description Date and time when the task was completed in `Y-m-d\TH:i:s\Z` format
-                                 */
-                                completedAt?: string | null;
-                                tags?: number[];
-                                subscribers?: string[];
-                                subTasks?: number[];
-                                timeEntries: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    /** Format: uuid */
-                                    userId: string;
-                                    /** @enum {integer} */
-                                    type: 1 | 2;
-                                    /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
-                                    isOvertime: boolean;
-                                    /**
-                                     * Format: date
-                                     * @description The day of entry. In `Y-m-d` format
-                                     */
-                                    date: string;
-                                    /** @description Time in minutes, cannot exceed 1440 */
-                                    duration: number;
-                                    durationSeconds: number;
-                                    comment: string;
-                                }[];
-                                customFields?: {
-                                    /** Format: uuid */
-                                    readonly id?: string;
-                                    name?: string | null;
-                                    /** @enum {string} */
-                                    type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                                    config?: {
-                                        /** @enum {string} */
-                                        type: "number" | "currency" | "percent";
-                                        precision: number | null;
-                                        /**
-                                         * @description Required if type = currency
-                                         * @enum {number}
-                                         */
-                                        currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "radio" | "checbox";
-                                    };
-                                    /** @description Only for select and multiselect custom fields */
-                                    options: {
-                                        /** Format: uuid */
-                                        readonly id?: string;
-                                        name: string;
-                                        /** @enum {string} */
-                                        color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                                    }[];
-                                    value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
-                                }[];
-                                attachments?: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    /** Format: uuid */
-                                    creatorId: string;
-                                    /** @enum {string} */
-                                    service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
-                                    name: string;
-                                    /**
-                                     * Format: uri
-                                     * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
-                                     */
-                                    url: string;
-                                    /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
-                                    size?: number;
-                                    /** Format: date-time */
-                                    createdAt: string;
-                                }[];
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-task"];
         post?: never;
         /** Delete task */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["delete-task"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3191,33 +751,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Complete task */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "text/plain": string;
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["complete-task"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3234,33 +768,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Un complete task */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "text/plain": string;
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            sucess?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["uncomplete-task"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3277,35 +785,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Change board */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        boardId: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            sucess?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["change-task-board"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3322,35 +802,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Change board column */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        boardColumnId: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            sucess?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["change-task-board-column"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3367,67 +819,9 @@ export interface paths {
         get?: never;
         put?: never;
         /** Add a task to a project */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    task_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        projectId: number;
-                        /** @description To add task to the board column. Set null to remove from the board */
-                        boardColumnId?: number | null;
-                        /** @description Task id. To sort task in the board column */
-                        after?: number;
-                        /** @description Task id. To sort task in the board column. */
-                        before?: number;
-                    };
-                };
-            };
-            responses: {
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": Record<string, never>;
-                    };
-                };
-            };
-        };
+        post: operations["add-task-to-project"];
         /** Remove a task from a project */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    task_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        projectId: number;
-                    };
-                };
-            };
-            responses: {
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": Record<string, never>;
-                    };
-                };
-            };
-        };
+        delete: operations["remove-task-from-project"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3443,57 +837,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Upload attachments */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    task_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "multipart/form-data": {
-                        /**
-                         * @description Max file size is 100MB
-                         * @example
-                         */
-                        "files[]": string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            data: {
-                                /** Format: uuid */
-                                id: string;
-                                /** Format: uuid */
-                                creatorId: string;
-                                /** @enum {string} */
-                                service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
-                                name: string;
-                                /**
-                                 * Format: uri
-                                 * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
-                                 */
-                                url: string;
-                                /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
-                                size?: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["upload-task-attachments"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3510,65 +854,9 @@ export interface paths {
         get?: never;
         put?: never;
         /** Add watchers to a task */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    task_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        watchers: string[];
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["add-watchers-to-task"];
         /** Remove watchers from a task */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    task_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        watchers: string[];
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["remove-watchers-from-task"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3584,29 +872,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Start task timer */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["start-task-timer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3623,129 +889,8 @@ export interface paths {
         get?: never;
         put?: never;
         /** Stop task timer */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["stop-task-timer"];
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/tm/tasks/{task_id}/time-entries/{time_entry_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Update a time entry */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    task_id: string;
-                    time_entry_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        userId: string;
-                        /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
-                        isOvertime: boolean;
-                        /**
-                         * Format: date
-                         * @description The day of entry. In `Y-m-d` format
-                         */
-                        date: string;
-                        /** @description Time in minutes */
-                        duration: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            data: {
-                                /** Format: uuid */
-                                id: string;
-                                /** Format: uuid */
-                                userId: string;
-                                /** @enum {integer} */
-                                type: 1 | 2;
-                                /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
-                                isOvertime: boolean;
-                                /**
-                                 * Format: date
-                                 * @description The day of entry. In `Y-m-d` format
-                                 */
-                                date: string;
-                                /** @description Time in minutes, cannot exceed 1440 */
-                                duration: number;
-                                durationSeconds: number;
-                                comment: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
-        post?: never;
-        /** Delete a time entry */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    task_id: string;
-                    time_entry_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
         options?: never;
         head?: never;
         patch?: never;
@@ -3761,65 +906,26 @@ export interface paths {
         get?: never;
         put?: never;
         /** Create a time entry */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    task_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        userId: string;
-                        /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
-                        isOvertime: boolean;
-                        /**
-                         * Format: date
-                         * @description The day of entry. In `Y-m-d` format
-                         */
-                        date: string;
-                        /** @description Time in minutes */
-                        duration: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            data: {
-                                /** Format: uuid */
-                                id: string;
-                                /** Format: uuid */
-                                userId: string;
-                                /** @enum {integer} */
-                                type: 1 | 2;
-                                /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
-                                isOvertime: boolean;
-                                /**
-                                 * Format: date
-                                 * @description The day of entry. In `Y-m-d` format
-                                 */
-                                date: string;
-                                /** @description Time in minutes, cannot exceed 1440 */
-                                duration: number;
-                                durationSeconds: number;
-                                comment: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-task-time-entry"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tm/tasks/{task_id}/time-entries/{time_entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update a time entry */
+        put: operations["update-task-time-entry"];
+        post?: never;
+        /** Delete a time entry */
+        delete: operations["delete-task-time-entry"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3835,65 +941,9 @@ export interface paths {
         get?: never;
         put?: never;
         /** Add assignees */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    taskId: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        assignees: string[];
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["add-assignees-to-task"];
         /** Remove assignee */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    taskId: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        assignees: string[];
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["remove-assignees-from-task"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3909,38 +959,43 @@ export interface paths {
         get?: never;
         put?: never;
         /** Change task parent */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    taskId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        parentId: number | null;
-                        after?: number | null;
-                        before?: number | null;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["change-task-parent"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tm/tasks/{taskId}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get task comments */
+        get: operations["get-task-comments"];
+        put?: never;
+        /** Create task comment */
+        post: operations["create-task-comment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tm/tasks/{taskId}/comments/{commentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete task comment */
+        delete: operations["delete-task-comment"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3954,10 +1009,10 @@ export interface paths {
             cookie?: never;
         };
         /** Get all funnels */
-        get: operations["crm-get-funnels"];
+        get: operations["get-funnels"];
         put?: never;
         /** Create a funnel */
-        post: operations["crm-create-funnel"];
+        post: operations["create-funnel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3972,12 +1027,12 @@ export interface paths {
             cookie?: never;
         };
         /** Get a funnel */
-        get: operations["crm-get-funnel"];
+        get: operations["get-funnel"];
         /** Update a funnel */
-        put: operations["crm-update-funnel"];
+        put: operations["update-funnel"];
         post?: never;
         /** Delete a funnel */
-        delete: operations["crm-delete-funnel"];
+        delete: operations["delete-funnel"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3993,77 +1048,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Create a custom field */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    funnel_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name?: string | null;
-                        /** @enum {string} */
-                        type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                        config?: {
-                            /** @enum {string} */
-                            type: "number" | "currency" | "percent";
-                            precision: number | null;
-                            /**
-                             * @description Required if type = currency
-                             * @enum {number}
-                             */
-                            currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                        } | {
-                            /** @enum {string} */
-                            type: "radio" | "checbox";
-                        };
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            customField: {
-                                /** Format: uuid */
-                                readonly id?: string;
-                                name?: string | null;
-                                /** @enum {string} */
-                                type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
-                                options: {
-                                    /** Format: uuid */
-                                    readonly id?: string;
-                                    name: string;
-                                    /** @enum {string} */
-                                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                                }[];
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-funnel-custom-field"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4079,102 +1064,10 @@ export interface paths {
         };
         get?: never;
         /** Update a custom field */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    funnel_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name?: string | null;
-                        config?: {
-                            /** @enum {string} */
-                            type: "number" | "currency" | "percent";
-                            precision: number | null;
-                            /**
-                             * @description Required if type = currency
-                             * @enum {number}
-                             */
-                            currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                        } | {
-                            /** @enum {string} */
-                            type: "radio" | "checbox";
-                        };
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            customField: {
-                                /** Format: uuid */
-                                readonly id?: string;
-                                name?: string | null;
-                                /** @enum {string} */
-                                type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
-                                options: {
-                                    /** Format: uuid */
-                                    readonly id?: string;
-                                    name: string;
-                                    /** @enum {string} */
-                                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                                }[];
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-funnel-custom-field"];
         post?: never;
         /** Delete a custom field */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    funnel_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["delete-funnel-custom-field"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4190,45 +1083,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Move a custom field */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    funnel_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: uuid
-                         * @description An custom field id after which should be moved. Cannot be provided together with before.
-                         */
-                        after: string;
-                        /**
-                         * Format: uuid
-                         * @description An custom field id before which should be moved. Cannot be provided together with after.
-                         */
-                        before: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["move-funnel-custom-field"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4245,45 +1100,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Create a custom field option */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    funnel_id: string;
-                    custom_field_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        /** @enum {string} */
-                        color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "turquoise" | "green" | "light_green" | "dark_yellow" | "yellow";
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            option: {
-                                /** Format: uuid */
-                                readonly id?: string;
-                                name: string;
-                                /** @enum {string} */
-                                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-funnel-custom-field-option"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4299,73 +1116,10 @@ export interface paths {
         };
         get?: never;
         /** Update a custom field option */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    funnel_id: string;
-                    custom_field_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        /** @enum {string} */
-                        color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "turquoise" | "green" | "light_green" | "dark_yellow" | "yellow";
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            option: {
-                                /** Format: uuid */
-                                readonly id?: string;
-                                name: string;
-                                /** @enum {string} */
-                                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-funnel-custom-field-option"];
         post?: never;
         /** Delete a custom field option */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    funnel_id: string;
-                    custom_field_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["delete-funnel-custom-field-option"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4381,46 +1135,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Move a custom field option */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    funnel_id: string;
-                    custom_field_id: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: uuid
-                         * @description An custom field option id after which should be moved. Cannot be provided together with before.
-                         */
-                        after: string;
-                        /**
-                         * Format: uuid
-                         * @description An custom field option id before which should be moved. Cannot be provided together with after.
-                         */
-                        before: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["move-funnel-custom-field-option"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4435,17 +1150,17 @@ export interface paths {
             cookie?: never;
         };
         /** Get all funnel statuses */
-        get: operations["crm-get-funnel-statuses"];
+        get: operations["get-funnel-statuses"];
         put?: never;
         /** Create a funnel status */
-        post: operations["crm-create-funnel-status"];
+        post: operations["create-funnel-status"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/crm/statuses{id}": {
+    "/crm/statuses/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -4453,12 +1168,12 @@ export interface paths {
             cookie?: never;
         };
         /** Get a funnel status */
-        get: operations["crm-get-funnel-status"];
+        get: operations["get-funnel-status"];
         /** Update a funnel status */
-        put: operations["crm-update-funnel-status"];
+        put: operations["update-funnel-status"];
         post?: never;
         /** Delete a funnel status */
-        delete: operations["crm-delete-funnel-status"];
+        delete: operations["delete-funnel-status"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4472,10 +1187,10 @@ export interface paths {
             cookie?: never;
         };
         /** Get all deals */
-        get: operations["crm-get-funnel-status-deals"];
+        get: operations["get-funnel-status-deals"];
         put?: never;
         /** Create a deal */
-        post: operations["crm-create-funnel-status-deal"];
+        post: operations["create-funnel-status-deal"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4490,16 +1205,16 @@ export interface paths {
             cookie?: never;
         };
         /** Get a deal */
-        get: operations["crm-get-deal"];
+        get: operations["get-deal"];
         /** Update a deal */
-        put: operations["crm-update-deal"];
+        put: operations["update-deal"];
         post?: never;
         /** Delete a deal */
-        delete: operations["crm-delete-deal"];
+        delete: operations["delete-deal"];
         options?: never;
         head?: never;
         /** Update a deal fields */
-        patch: operations["crm-patch-deal"];
+        patch: operations["patch-deal"];
         trace?: never;
     };
     "/crm/deals/{id}/move": {
@@ -4515,7 +1230,7 @@ export interface paths {
          * Move a deal
          * @description Move a deal within the funnel
          */
-        post: operations["crm-move-deal"];
+        post: operations["move-deal"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4531,7 +1246,7 @@ export interface paths {
         };
         get?: never;
         /** Update the deal funnel */
-        put: operations["crm-update-deal-funnel"];
+        put: operations["update-deal-funnel"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4548,7 +1263,7 @@ export interface paths {
         };
         get?: never;
         /** Update the deal funnel status */
-        put: operations["crm-update-deal-status"];
+        put: operations["update-deal-status"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4566,67 +1281,9 @@ export interface paths {
         get?: never;
         put?: never;
         /** Attach an assignee */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    dealId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        assigneeId: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["add-assignee-to-deal"];
         /** Detach an assignee */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    dealId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        assigneeId: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["remove-assignee-from-deal"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4642,67 +1299,9 @@ export interface paths {
         get?: never;
         put?: never;
         /** Attach a contact */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    dealId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        contactId: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["add-contact-to-deal"];
         /** Detach a contact */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    dealId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        contactId: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["remove-contact-from-deal"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4718,67 +1317,9 @@ export interface paths {
         get?: never;
         put?: never;
         /** Attach an organization */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    dealId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        organizationId: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["add-organization-to-deal"];
         /** Detach an organization */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    dealId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        organizationId: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["remove-organization-from-deal"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4794,65 +1335,9 @@ export interface paths {
         get?: never;
         put?: never;
         /** Attach a tag */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    dealId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        tag: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["add-tag-to-deal"];
         /** Detach a tag */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    dealId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        tag: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["remove-tag-from-deal"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4868,7 +1353,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Attach a new task */
-        post: operations["crm-deal-attach-task"];
+        post: operations["add-task-to-deal"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4885,7 +1370,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Move a attached to the deal task */
-        post: operations["crm-move-attached-deal-task"];
+        post: operations["move-attached-deal-task"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4903,7 +1388,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Detach a task */
-        delete: operations["crm-delete-detach-deal-task"];
+        delete: operations["remove-task-from-deal"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4919,57 +1404,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Upload attachments */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    deal_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "multipart/form-data": {
-                        /**
-                         * @description Max file size is 100MB
-                         * @example
-                         */
-                        "files[]": string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success: boolean;
-                            data: {
-                                /** Format: uuid */
-                                id: string;
-                                /** Format: uuid */
-                                creatorId: string;
-                                /** @enum {string} */
-                                service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
-                                name: string;
-                                /**
-                                 * Format: uri
-                                 * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
-                                 */
-                                url: string;
-                                /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
-                                size?: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["upload-attachments-to-deal"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4984,10 +1419,10 @@ export interface paths {
             cookie?: never;
         };
         /** Get all organizations */
-        get: operations["crm-get-organizations"];
+        get: operations["get-organizations"];
         put?: never;
         /** Create an organization */
-        post: operations["crm-create-organization"];
+        post: operations["create-organization"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5002,12 +1437,12 @@ export interface paths {
             cookie?: never;
         };
         /** Get an organization */
-        get: operations["crm-get-organization"];
+        get: operations["get-organization"];
         /** Update an organization */
-        put: operations["crm-update-organization"];
+        put: operations["update-organization"];
         post?: never;
         /** Delete an organization */
-        delete: operations["crm-delete-organization"];
+        delete: operations["delete-organization"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5023,41 +1458,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Create an address */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    organizationId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        address: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @default true */
-                            success: boolean;
-                            address: {
-                                /** Format: uuid */
-                                id?: string;
-                                address?: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-organization-address"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5073,68 +1474,10 @@ export interface paths {
         };
         get?: never;
         /** Update the address */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    organizationId: string;
-                    addressId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        address: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @default true */
-                            success: boolean;
-                            address: {
-                                /** Format: uuid */
-                                id?: string;
-                                address?: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-organization-address"];
         post?: never;
         /** Delete the address */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    organizationId: string;
-                    addressId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["delete-organization-address"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5150,43 +1493,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Create an email */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    organizationId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: email */
-                        email: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @default true */
-                            success: boolean;
-                            email: {
-                                /** Format: uuid */
-                                id?: string;
-                                /** Format: email */
-                                email?: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-organization-email"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5202,70 +1509,10 @@ export interface paths {
         };
         get?: never;
         /** Update the email */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    organizationId: string;
-                    emailId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: email */
-                        email: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @default true */
-                            success: boolean;
-                            email: {
-                                /** Format: uuid */
-                                id?: string;
-                                /** Format: email */
-                                email?: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-organization-email"];
         post?: never;
         /** Delete the email */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    organizationId: string;
-                    emailId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["delete-organization-email"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5281,41 +1528,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Create a phone */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    organizationId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        phone: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @default true */
-                            success: boolean;
-                            phone: {
-                                /** Format: uuid */
-                                id?: string;
-                                phone?: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-organization-phone"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5331,68 +1544,10 @@ export interface paths {
         };
         get?: never;
         /** Update the phone */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    organizationId: string;
-                    phoneId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        phone: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @default true */
-                            success: boolean;
-                            phone: {
-                                /** Format: uuid */
-                                id?: string;
-                                phone?: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-organization-phone"];
         post?: never;
         /** Delete the phone */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    organizationId: string;
-                    phoneId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["delete-organization-phone"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5408,67 +1563,9 @@ export interface paths {
         get?: never;
         put?: never;
         /** Attach a contact */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    organizationId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        contactId: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["add-contact-to-organization"];
         /** Detach the contact */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    organizationId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        contactId: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["remove-contact-from-organization"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5484,65 +1581,9 @@ export interface paths {
         get?: never;
         put?: never;
         /** Attach a tag */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    organizationId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        tagId: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["add-tag-to-organization"];
         /** Detach the tag */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    organizationId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        tagId: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["remove-tag-from-organization"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5556,7 +1597,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get all currencies */
-        get: operations["crm-get-currencies"];
+        get: operations["get-currencies"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5573,10 +1614,10 @@ export interface paths {
             cookie?: never;
         };
         /** Get all contacts */
-        get: operations["crm-get-contacts"];
+        get: operations["get-contacts"];
         put?: never;
         /** Create a contact */
-        post: operations["crm-create-contact"];
+        post: operations["create-contact"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5591,12 +1632,12 @@ export interface paths {
             cookie?: never;
         };
         /** Get a contact */
-        get: operations["crm-get-contact"];
+        get: operations["get-contact"];
         /** Update a contact */
-        put: operations["crm-update-contact"];
+        put: operations["update-contact"];
         post?: never;
         /** Delete a contact */
-        delete: operations["crm-delete-contact"];
+        delete: operations["delete-contact"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5612,43 +1653,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Create an email */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    contactId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: email */
-                        email: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @default true */
-                            success: boolean;
-                            email: {
-                                /** Format: uuid */
-                                id?: string;
-                                /** Format: email */
-                                email?: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-contact-email"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5664,76 +1669,16 @@ export interface paths {
         };
         get?: never;
         /** Update the email */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    contactId: string;
-                    emailId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: email */
-                        email: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @default true */
-                            success: boolean;
-                            email: {
-                                /** Format: uuid */
-                                id?: string;
-                                /** Format: email */
-                                email?: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-contact-email"];
         post?: never;
         /** Delete the email */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    contactId: string;
-                    emailId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["delete-contact-email"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/crm/contacts/{contactsId}/phones": {
+    "/crm/contacts/{contactId}/phones": {
         parameters: {
             query?: never;
             header?: never;
@@ -5743,48 +1688,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Create a phone */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    contactsId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        phone: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @default true */
-                            success: boolean;
-                            phone: {
-                                /** Format: uuid */
-                                id?: string;
-                                phone?: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["create-contact-phone"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/crm/contacts/{contactsId}/phones/{phoneId}": {
+    "/crm/contacts/{contactId}/phones/{phoneId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -5793,68 +1704,10 @@ export interface paths {
         };
         get?: never;
         /** Update the phone */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    contactsId: string;
-                    phoneId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        phone: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @default true */
-                            success: boolean;
-                            phone: {
-                                /** Format: uuid */
-                                id?: string;
-                                phone?: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        put: operations["update-contact-phone"];
         post?: never;
         /** Delete the phone */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    contactsId: string;
-                    phoneId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        delete: operations["delete-contact-phone"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5870,117 +1723,9 @@ export interface paths {
         get?: never;
         put?: never;
         /** Attach a tag */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    contactId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        tagId: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
+        post: operations["add-tag-to-contact"];
         /** Detach the tag */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    contactId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        tagId: number;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                        };
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/user/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get profile */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                            user?: {
-                                id?: string;
-                                email?: string;
-                                logoLink?: string;
-                                lastName?: unknown;
-                                firstName?: unknown;
-                                middleName?: unknown;
-                                about?: unknown;
-                                position?: unknown;
-                                language?: string;
-                                birthDate?: unknown;
-                                country?: unknown;
-                                timeZone?: string;
-                                phoneNumber?: unknown;
-                            };
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
+        delete: operations["remove-tag-from-contact"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5994,47 +1739,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get an attachment */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    file_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            success?: boolean;
-                            data: {
-                                /** Format: uuid */
-                                id: string;
-                                /** Format: uuid */
-                                creatorId: string;
-                                /** @enum {string} */
-                                service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
-                                name: string;
-                                /**
-                                 * Format: uri
-                                 * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
-                                 */
-                                url: string;
-                                /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
-                                size?: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        get: operations["get-attachment"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6047,44 +1752,7 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        Attachment: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            creatorId: string;
-            /** @enum {string} */
-            service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
-            name: string;
-            /**
-             * Format: uri
-             * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
-             */
-            url: string;
-            /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
-            size?: number;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        /** @enum {string} */
-        AttachmentServiceEnum: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
-        User: {
-            /** @example 3e265f8a-5c6c-4169-a2b1-6182f10b712b */
-            id?: string;
-            /** @example support@weeek.net */
-            email?: string;
-            /** @example https://storage.weeek.net/logos/MeUZRwz23XfyLAjG_resized_236.png */
-            logo?: string | null;
-            /** @example Hendricks */
-            lastName?: string | null;
-            /** @example Richard */
-            firstName?: string | null;
-            middleName?: string | null;
-            /** @example Developer */
-            position?: string | null;
-            /** @example Europe/Moscow */
-            timeZone?: string;
-        };
-        CurrentUser: {
+        UserProfile: {
             id?: string;
             email?: string;
             logoLink?: string;
@@ -6104,13 +1772,87 @@ export interface components {
             title?: string;
             description?: string | null;
             isPersonal?: boolean;
+            /** Format: uri */
             logo?: string | null;
+        };
+        User: {
+            /** @example 3e265f8a-5c6c-4169-a2b1-6182f10b712b */
+            id?: string;
+            /** @example support@weeek.net */
+            email?: string;
+            /** @example https://storage.weeek.net/logos/MeUZRwz23XfyLAjG_resized_236.png */
+            logo?: string | null;
+            /** @example Hendricks */
+            lastName?: string | null;
+            /** @example Richard */
+            firstName?: string | null;
+            middleName?: string | null;
+            /** @example Developer */
+            position?: string | null;
+            /** @example Europe/Moscow */
+            timeZone?: string;
         };
         Tag: {
             /** Format: int64 */
             id: number;
             title: string;
             color: string;
+        };
+        CustomField: {
+            /** Format: uuid */
+            readonly id?: string;
+            name?: string | null;
+            /** @enum {string} */
+            type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
+            config?: unknown | unknown;
+            options?: {
+                /** Format: uuid */
+                readonly id?: string;
+                name: string;
+                /** @enum {string} */
+                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+            }[];
+        };
+        CustomFieldConfig: {
+            /** @enum {string} */
+            type: "number" | "currency" | "percent";
+            precision: number | null;
+            /** @description Required if type = currency */
+            currency?: unknown;
+        } | {
+            /** @enum {string} */
+            type: "radio" | "checkbox";
+        };
+        Number: {
+            /** @enum {string} */
+            type: "number" | "currency" | "percent";
+            precision: number | null;
+            /**
+             * @description Required if type = currency
+             * @enum {number}
+             */
+            currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+        };
+        /** @enum {string} */
+        NumberFieldConfigTypeEnum: "number" | "currency" | "percent";
+        /** @enum {number} */
+        CurrencyEnum: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+        Boolean: {
+            /** @enum {string} */
+            type: "radio" | "checkbox";
+        };
+        CustomFieldOption: {
+            /** Format: uuid */
+            readonly id?: string;
+            name: string;
+            /** @enum {string} */
+            color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+        };
+        Portfolio: {
+            id: number;
+            parentId?: number | null;
+            name: string;
+            isPrivate: boolean;
         };
         Project: {
             id?: number;
@@ -6130,20 +1872,8 @@ export interface components {
                 name?: string | null;
                 /** @enum {string} */
                 type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                config?: {
-                    /** @enum {string} */
-                    type: "number" | "currency" | "percent";
-                    precision: number | null;
-                    /**
-                     * @description Required if type = currency
-                     * @enum {number}
-                     */
-                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                } | {
-                    /** @enum {string} */
-                    type: "radio" | "checbox";
-                };
-                options: {
+                config?: unknown | unknown;
+                options?: {
                     /** Format: uuid */
                     readonly id?: string;
                     name: string;
@@ -6262,19 +1992,7 @@ export interface components {
                 name?: string | null;
                 /** @enum {string} */
                 type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                config?: {
-                    /** @enum {string} */
-                    type: "number" | "currency" | "percent";
-                    precision: number | null;
-                    /**
-                     * @description Required if type = currency
-                     * @enum {number}
-                     */
-                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                } | {
-                    /** @enum {string} */
-                    type: "radio" | "checbox";
-                };
+                config?: unknown | unknown;
                 /** @description Only for select and multiselect custom fields */
                 options: {
                     /** Format: uuid */
@@ -6283,7 +2001,7 @@ export interface components {
                     /** @enum {string} */
                     color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
                 }[];
-                value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
+                value: null & (string | number | boolean | unknown[] | Record<string, never>);
             }[];
             attachments?: {
                 /** Format: uuid */
@@ -6309,12 +2027,81 @@ export interface components {
             boardId: number | null;
             boardColumnId: number | null;
         };
-        /** Currency */
-        Currency: {
-            readonly id?: number;
-            readonly name?: string;
-            readonly code?: string;
-            readonly symbol?: string;
+        TimeEntry: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            /** @enum {integer} */
+            type: 1 | 2;
+            /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
+            isOvertime: boolean;
+            /**
+             * Format: date
+             * @description The day of entry. In `Y-m-d` format
+             */
+            date: string;
+            /** @description Time in minutes, cannot exceed 1440 */
+            duration: number;
+            durationSeconds: number;
+            comment: string;
+        };
+        /** @enum {integer} */
+        TimeEntryType: 1 | 2;
+        CustomFieldValue: {
+            /** Format: uuid */
+            readonly id?: string;
+            name?: string | null;
+            /** @enum {string} */
+            type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
+            config?: unknown | unknown;
+            /** @description Only for select and multiselect custom fields */
+            options: {
+                /** Format: uuid */
+                readonly id?: string;
+                name: string;
+                /** @enum {string} */
+                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+            }[];
+            value: null & (string | number | boolean | unknown[] | Record<string, never>);
+        };
+        Attachment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            creatorId: string;
+            /** @enum {string} */
+            service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
+            name: string;
+            /**
+             * Format: uri
+             * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
+             */
+            url: string;
+            /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
+            size?: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @enum {string} */
+        AttachmentServiceEnum: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
+        Comment: {
+            id: number;
+            parentId: number | null;
+            /** Format: uuid */
+            authorId: string;
+            /** @description Comment content in Markdown format. */
+            markdown: string;
+            /**
+             * Format: date-time
+             * @description Date and time in UTC using ISO 8601 Zulu format.
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description Date and time in UTC using ISO 8601 Zulu format.
+             */
+            updatedAt: string;
         };
         /** Funnel */
         Funnel: {
@@ -6347,20 +2134,8 @@ export interface components {
                 name?: string | null;
                 /** @enum {string} */
                 type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                config?: {
-                    /** @enum {string} */
-                    type: "number" | "currency" | "percent";
-                    precision: number | null;
-                    /**
-                     * @description Required if type = currency
-                     * @enum {number}
-                     */
-                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                } | {
-                    /** @enum {string} */
-                    type: "radio" | "checbox";
-                };
-                options: {
+                config?: unknown | unknown;
+                options?: {
                     /** Format: uuid */
                     readonly id?: string;
                     name: string;
@@ -6500,19 +2275,7 @@ export interface components {
                     name?: string | null;
                     /** @enum {string} */
                     type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                    config?: {
-                        /** @enum {string} */
-                        type: "number" | "currency" | "percent";
-                        precision: number | null;
-                        /**
-                         * @description Required if type = currency
-                         * @enum {number}
-                         */
-                        currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                    } | {
-                        /** @enum {string} */
-                        type: "radio" | "checbox";
-                    };
+                    config?: unknown | unknown;
                     /** @description Only for select and multiselect custom fields */
                     options: {
                         /** Format: uuid */
@@ -6521,7 +2284,7 @@ export interface components {
                         /** @enum {string} */
                         color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
                     }[];
-                    value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
+                    value: null & (string | number | boolean | unknown[] | Record<string, never>);
                 }[];
                 attachments?: {
                     /** Format: uuid */
@@ -6548,19 +2311,7 @@ export interface components {
                 name?: string | null;
                 /** @enum {string} */
                 type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                config?: {
-                    /** @enum {string} */
-                    type: "number" | "currency" | "percent";
-                    precision: number | null;
-                    /**
-                     * @description Required if type = currency
-                     * @enum {number}
-                     */
-                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                } | {
-                    /** @enum {string} */
-                    type: "radio" | "checbox";
-                };
+                config?: unknown | unknown;
                 /** @description Only for select and multiselect custom fields */
                 options: {
                     /** Format: uuid */
@@ -6569,7 +2320,7 @@ export interface components {
                     /** @enum {string} */
                     color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
                 }[];
-                value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
+                value: null & (string | number | boolean | unknown[] | Record<string, never>);
             }[];
             attachments?: {
                 /** Format: uuid */
@@ -6590,6 +2341,26 @@ export interface components {
                 createdAt: string;
             }[];
         };
+        /**
+         * @description A key-value object with custom field id as key and custom field value
+         *
+         *     For example
+         *
+         *     ```
+         *     "customFields" : {
+         *         "<text_custom_field_id>": "Text value",
+         *         "<boolean_custom_field_id>": true,
+         *         "<datetime_custom_field_id>": "<ISO 8601 datetime string>",
+         *         "<select_custom_field_id>": "<custom_field_option_id>"
+         *         "<multiselect_custom_field_id>": ["<custom_field_option_id>"],
+         *         "<member_custom_field_id>": ["<user_id>"],
+         *         "<contact_custom_field_id>": "<contact_id>",
+         *         "<link_custom_field_id>": "https://example.com",
+         *         "<approval_custom_field_id>": ["<user_id>"]
+         *     }
+         *     ```
+         */
+        CustomFieldValues: Record<string, never>;
         /** Organization */
         Organization: {
             /** Format: uuid */
@@ -6638,6 +2409,13 @@ export interface components {
             id?: string;
             phone?: string;
         };
+        /** Currency */
+        Currency: {
+            readonly id?: number;
+            readonly name?: string;
+            readonly code?: string;
+            readonly symbol?: string;
+        };
         /** Contact */
         Contact: {
             /** Format: uuid */
@@ -6676,1086 +2454,6 @@ export interface components {
             id?: string;
             phone?: string;
         };
-        /** @enum {string} */
-        NumberFieldConfigTypeEnum: "number" | "currency" | "percent";
-        Number: {
-            /** @enum {string} */
-            type: "number" | "currency" | "percent";
-            precision: number | null;
-            /**
-             * @description Required if type = currency
-             * @enum {number}
-             */
-            currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-        };
-        Boolean: {
-            /** @enum {string} */
-            type: "radio" | "checbox";
-        };
-        CustomFieldConfig: {
-            /** @enum {string} */
-            type: "number" | "currency" | "percent";
-            precision: number | null;
-            /**
-             * @description Required if type = currency
-             * @enum {number}
-             */
-            currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-        } | {
-            /** @enum {string} */
-            type: "radio" | "checbox";
-        };
-        CustomField: {
-            /** Format: uuid */
-            readonly id?: string;
-            name?: string | null;
-            /** @enum {string} */
-            type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-            config?: {
-                /** @enum {string} */
-                type: "number" | "currency" | "percent";
-                precision: number | null;
-                /**
-                 * @description Required if type = currency
-                 * @enum {number}
-                 */
-                currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-            } | {
-                /** @enum {string} */
-                type: "radio" | "checbox";
-            };
-            options: {
-                /** Format: uuid */
-                readonly id?: string;
-                name: string;
-                /** @enum {string} */
-                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-            }[];
-        };
-        CustomFieldOption: {
-            /** Format: uuid */
-            readonly id?: string;
-            name: string;
-            /** @enum {string} */
-            color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-        };
-        CustomFieldValue: {
-            /** Format: uuid */
-            readonly id?: string;
-            name?: string | null;
-            /** @enum {string} */
-            type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-            config?: {
-                /** @enum {string} */
-                type: "number" | "currency" | "percent";
-                precision: number | null;
-                /**
-                 * @description Required if type = currency
-                 * @enum {number}
-                 */
-                currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-            } | {
-                /** @enum {string} */
-                type: "radio" | "checbox";
-            };
-            /** @description Only for select and multiselect custom fields */
-            options: {
-                /** Format: uuid */
-                readonly id?: string;
-                name: string;
-                /** @enum {string} */
-                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-            }[];
-            value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
-        };
-        /** @enum {number} */
-        CurrencyEnum: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-        "crm-organizations": {
-            success?: boolean;
-            organizations?: {
-                /** Format: uuid */
-                readonly id?: string;
-                /** Format: uuid */
-                readonly creatorId?: string;
-                name?: string;
-                /** Format: uuid */
-                responsibleId?: string | null;
-                addresses?: {
-                    /** Format: uuid */
-                    id?: string;
-                    address?: string;
-                }[];
-                emails?: {
-                    /** Format: uuid */
-                    id?: string;
-                    /** Format: email */
-                    email?: string;
-                }[];
-                phones?: {
-                    /** Format: uuid */
-                    id?: string;
-                    phone?: string;
-                }[];
-                contacts?: string[];
-                tags?: number[];
-                /** Format: date-time */
-                readonly createdAt?: string;
-                /** Format: date-time */
-                readonly updatedAt?: string;
-            }[];
-        };
-        "crm-organization": {
-            success?: boolean;
-            /** Organization */
-            organization?: {
-                /** Format: uuid */
-                readonly id?: string;
-                /** Format: uuid */
-                readonly creatorId?: string;
-                name?: string;
-                /** Format: uuid */
-                responsibleId?: string | null;
-                addresses?: {
-                    /** Format: uuid */
-                    id?: string;
-                    address?: string;
-                }[];
-                emails?: {
-                    /** Format: uuid */
-                    id?: string;
-                    /** Format: email */
-                    email?: string;
-                }[];
-                phones?: {
-                    /** Format: uuid */
-                    id?: string;
-                    phone?: string;
-                }[];
-                contacts?: string[];
-                tags?: number[];
-                /** Format: date-time */
-                readonly createdAt?: string;
-                /** Format: date-time */
-                readonly updatedAt?: string;
-            };
-        };
-        "Address response": {
-            /** @default true */
-            success: boolean;
-            address: {
-                /** Format: uuid */
-                id?: string;
-                address?: string;
-            };
-        };
-        "Email response": {
-            /** @default true */
-            success: boolean;
-            email: {
-                /** Format: uuid */
-                id?: string;
-                /** Format: email */
-                email?: string;
-            };
-        };
-        "Phone response": {
-            /** @default true */
-            success: boolean;
-            phone: {
-                /** Format: uuid */
-                id?: string;
-                phone?: string;
-            };
-        };
-        "crm-contacts": {
-            success?: boolean;
-            contacts?: {
-                /** Format: uuid */
-                readonly id?: string;
-                /** Format: uuid */
-                readonly creatorId?: string;
-                lastName?: string | null;
-                firstName?: string;
-                middleName?: string | null;
-                organizations?: string[];
-                emails?: {
-                    /** Format: uuid */
-                    id?: string;
-                    /** Format: email */
-                    email?: string;
-                }[];
-                phones?: {
-                    /** Format: uuid */
-                    id?: string;
-                    phone?: string;
-                }[];
-                tags?: number[];
-                /** Format: date-time */
-                createdAt?: string;
-                /** Format: date-time */
-                readonly updatedAt?: string;
-            }[];
-        };
-        "crm-contact": {
-            success?: boolean;
-            /** Contact */
-            contact?: {
-                /** Format: uuid */
-                readonly id?: string;
-                /** Format: uuid */
-                readonly creatorId?: string;
-                lastName?: string | null;
-                firstName?: string;
-                middleName?: string | null;
-                organizations?: string[];
-                emails?: {
-                    /** Format: uuid */
-                    id?: string;
-                    /** Format: email */
-                    email?: string;
-                }[];
-                phones?: {
-                    /** Format: uuid */
-                    id?: string;
-                    phone?: string;
-                }[];
-                tags?: number[];
-                /** Format: date-time */
-                createdAt?: string;
-                /** Format: date-time */
-                readonly updatedAt?: string;
-            };
-        };
-        "Email response1": {
-            /** @default true */
-            success: boolean;
-            email: {
-                /** Format: uuid */
-                id?: string;
-                /** Format: email */
-                email?: string;
-            };
-        };
-        "Phone response2": {
-            /** @default true */
-            success: boolean;
-            phone: {
-                /** Format: uuid */
-                id?: string;
-                phone?: string;
-            };
-        };
-        "crm-currencies": {
-            success?: boolean;
-            currencies?: {
-                readonly id?: number;
-                readonly name?: string;
-                readonly code?: string;
-                readonly symbol?: string;
-            }[];
-        };
-        "crm-funnel": {
-            success?: boolean;
-            /** Funnel */
-            funnel?: {
-                readonly id?: string;
-                /** Format: uuid */
-                readonly creatorId?: string;
-                /** @default 1 */
-                currencyId: number;
-                name?: string;
-                /** Format: uri */
-                readonly logo?: string | null;
-                readonly dealsCount?: number;
-                /** Format: double */
-                readonly dealsAmount?: number;
-                /**
-                 * @description You must use 0 or 1 instead of false or true
-                 * @default false
-                 */
-                isPrivate: boolean;
-                /** @default false */
-                readonly isBookmarked: boolean;
-                /** Format: date-time */
-                readonly createdAt?: string;
-                /** Format: date-time */
-                readonly updatedAt?: string;
-                team?: string[];
-                customFields?: {
-                    /** Format: uuid */
-                    readonly id?: string;
-                    name?: string | null;
-                    /** @enum {string} */
-                    type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                    config?: {
-                        /** @enum {string} */
-                        type: "number" | "currency" | "percent";
-                        precision: number | null;
-                        /**
-                         * @description Required if type = currency
-                         * @enum {number}
-                         */
-                        currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                    } | {
-                        /** @enum {string} */
-                        type: "radio" | "checbox";
-                    };
-                    options: {
-                        /** Format: uuid */
-                        readonly id?: string;
-                        name: string;
-                        /** @enum {string} */
-                        color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                    }[];
-                }[];
-            };
-        };
-        "crm-funnels": {
-            success?: boolean;
-            funnels?: {
-                readonly id?: string;
-                /** Format: uuid */
-                readonly creatorId?: string;
-                /** @default 1 */
-                currencyId: number;
-                name?: string;
-                /** Format: uri */
-                readonly logo?: string | null;
-                readonly dealsCount?: number;
-                /** Format: double */
-                readonly dealsAmount?: number;
-                /**
-                 * @description You must use 0 or 1 instead of false or true
-                 * @default false
-                 */
-                isPrivate: boolean;
-                /** @default false */
-                readonly isBookmarked: boolean;
-                /** Format: date-time */
-                readonly createdAt?: string;
-                /** Format: date-time */
-                readonly updatedAt?: string;
-                team?: string[];
-                customFields?: {
-                    /** Format: uuid */
-                    readonly id?: string;
-                    name?: string | null;
-                    /** @enum {string} */
-                    type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                    config?: {
-                        /** @enum {string} */
-                        type: "number" | "currency" | "percent";
-                        precision: number | null;
-                        /**
-                         * @description Required if type = currency
-                         * @enum {number}
-                         */
-                        currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                    } | {
-                        /** @enum {string} */
-                        type: "radio" | "checbox";
-                    };
-                    options: {
-                        /** Format: uuid */
-                        readonly id?: string;
-                        name: string;
-                        /** @enum {string} */
-                        color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                    }[];
-                }[];
-            }[];
-        };
-        "crm-funnel-status": {
-            success?: boolean;
-            /** Funnel Status */
-            status?: {
-                readonly id?: string;
-                /** Format: uuid */
-                readonly creatorId?: string;
-                name?: string;
-                readonly dealsCount?: number;
-                /** Format: double */
-                readonly dealsAmount?: number;
-                /** Format: date-time */
-                readonly createdAt?: string;
-                /** Format: date-time */
-                readonly updatedAt?: string;
-            };
-        };
-        "crm-funnel-statuses": {
-            success?: boolean;
-            statuses?: {
-                readonly id?: string;
-                /** Format: uuid */
-                readonly creatorId?: string;
-                name?: string;
-                readonly dealsCount?: number;
-                /** Format: double */
-                readonly dealsAmount?: number;
-                /** Format: date-time */
-                readonly createdAt?: string;
-                /** Format: date-time */
-                readonly updatedAt?: string;
-            }[];
-        };
-        "crm-deals": {
-            success?: boolean;
-            deals?: {
-                /** @description String identifier unique only within this resource in the workspace. */
-                readonly id?: string;
-                /** Format: uuid */
-                readonly creatorId?: string;
-                readonly funnelId?: string;
-                readonly statusId?: string;
-                assignees?: string[];
-                organizations?: string[];
-                contacts?: string[];
-                title?: string | null;
-                description?: string | null;
-                /** Format: double */
-                amount?: number | null;
-                /** @enum {string|null} */
-                winStatus?: "won" | "lost" | "archived" | null;
-                /** Format: date-time */
-                createdAt?: string;
-                /** Format: date-time */
-                updatedAt?: string;
-                tags?: number[];
-                tasks?: {
-                    id?: number;
-                    parentId?: number | null;
-                    title?: string;
-                    description?: string | null;
-                    /** @description In minutes */
-                    duration?: number | null;
-                    overdue: number;
-                    /** @enum {string} */
-                    type?: "action" | "meet" | "call";
-                    /**
-                     * @description 0 - Low
-                     *     1 - Medium
-                     *     2 - High
-                     *     3 - Hold
-                     */
-                    priority?: number | null;
-                    /** @description The parameter assumes values ​​of 0 or 1, instead of false or true */
-                    isCompleted?: boolean;
-                    isDeleted: boolean;
-                    /** @description ID of the user who created the task */
-                    authorId?: string;
-                    /** @description IDs of users who is executing the task */
-                    assignees?: string[] | null;
-                    locations: {
-                        projectId: number;
-                        boardId: number | null;
-                        boardColumnId: number | null;
-                    }[];
-                    image?: string | null;
-                    /** @description You must use 0 or 1 instead of false or true */
-                    isPrivate?: boolean;
-                    /**
-                     * Format: date
-                     * @description Start date of the task in `Y-m-d` format
-                     */
-                    startDate?: string | null;
-                    /**
-                     * Format: date-time
-                     * @description Start date of the task in ISO 8601 format
-                     */
-                    startDateTime?: string | null;
-                    /**
-                     * Format: date
-                     * @description Due date of the task in `Y-m-d` format
-                     */
-                    dueDate?: string | null;
-                    /**
-                     * Format: date-time
-                     * @description Due date of the task in ISO 8601 format
-                     */
-                    dueDateTime?: string | null;
-                    /**
-                     * Format: date-time
-                     * @description Date the task was created in ISO 8601 format
-                     */
-                    createdAt: string;
-                    /**
-                     * Format: date-time
-                     * @description Date the task was last updated in ISO 8601 format
-                     */
-                    updatedAt: string;
-                    /**
-                     * Format: date-time
-                     * @description Date and time when the task was completed in `Y-m-d\TH:i:s\Z` format
-                     */
-                    completedAt?: string | null;
-                    tags?: number[];
-                    subscribers?: string[];
-                    subTasks?: number[];
-                    timeEntries: {
-                        /** Format: uuid */
-                        id: string;
-                        /** Format: uuid */
-                        userId: string;
-                        /** @enum {integer} */
-                        type: 1 | 2;
-                        /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
-                        isOvertime: boolean;
-                        /**
-                         * Format: date
-                         * @description The day of entry. In `Y-m-d` format
-                         */
-                        date: string;
-                        /** @description Time in minutes, cannot exceed 1440 */
-                        duration: number;
-                        durationSeconds: number;
-                        comment: string;
-                    }[];
-                    customFields?: {
-                        /** Format: uuid */
-                        readonly id?: string;
-                        name?: string | null;
-                        /** @enum {string} */
-                        type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                        config?: {
-                            /** @enum {string} */
-                            type: "number" | "currency" | "percent";
-                            precision: number | null;
-                            /**
-                             * @description Required if type = currency
-                             * @enum {number}
-                             */
-                            currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                        } | {
-                            /** @enum {string} */
-                            type: "radio" | "checbox";
-                        };
-                        /** @description Only for select and multiselect custom fields */
-                        options: {
-                            /** Format: uuid */
-                            readonly id?: string;
-                            name: string;
-                            /** @enum {string} */
-                            color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                        }[];
-                        value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
-                    }[];
-                    attachments?: {
-                        /** Format: uuid */
-                        id: string;
-                        /** Format: uuid */
-                        creatorId: string;
-                        /** @enum {string} */
-                        service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
-                        name: string;
-                        /**
-                         * Format: uri
-                         * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
-                         */
-                        url: string;
-                        /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
-                        size?: number;
-                        /** Format: date-time */
-                        createdAt: string;
-                    }[];
-                }[];
-                customFields?: {
-                    /** Format: uuid */
-                    readonly id?: string;
-                    name?: string | null;
-                    /** @enum {string} */
-                    type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                    config?: {
-                        /** @enum {string} */
-                        type: "number" | "currency" | "percent";
-                        precision: number | null;
-                        /**
-                         * @description Required if type = currency
-                         * @enum {number}
-                         */
-                        currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                    } | {
-                        /** @enum {string} */
-                        type: "radio" | "checbox";
-                    };
-                    /** @description Only for select and multiselect custom fields */
-                    options: {
-                        /** Format: uuid */
-                        readonly id?: string;
-                        name: string;
-                        /** @enum {string} */
-                        color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                    }[];
-                    value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
-                }[];
-                attachments?: {
-                    /** Format: uuid */
-                    id: string;
-                    /** Format: uuid */
-                    creatorId: string;
-                    /** @enum {string} */
-                    service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
-                    name: string;
-                    /**
-                     * Format: uri
-                     * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
-                     */
-                    url: string;
-                    /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
-                    size?: number;
-                    /** Format: date-time */
-                    createdAt: string;
-                }[];
-            }[];
-            hasMoreDeals?: boolean;
-        };
-        "crm-deal": {
-            success?: boolean;
-            /** Deal */
-            deal?: {
-                /** @description String identifier unique only within this resource in the workspace. */
-                readonly id?: string;
-                /** Format: uuid */
-                readonly creatorId?: string;
-                readonly funnelId?: string;
-                readonly statusId?: string;
-                assignees?: string[];
-                organizations?: string[];
-                contacts?: string[];
-                title?: string | null;
-                description?: string | null;
-                /** Format: double */
-                amount?: number | null;
-                /** @enum {string|null} */
-                winStatus?: "won" | "lost" | "archived" | null;
-                /** Format: date-time */
-                createdAt?: string;
-                /** Format: date-time */
-                updatedAt?: string;
-                tags?: number[];
-                tasks?: {
-                    id?: number;
-                    parentId?: number | null;
-                    title?: string;
-                    description?: string | null;
-                    /** @description In minutes */
-                    duration?: number | null;
-                    overdue: number;
-                    /** @enum {string} */
-                    type?: "action" | "meet" | "call";
-                    /**
-                     * @description 0 - Low
-                     *     1 - Medium
-                     *     2 - High
-                     *     3 - Hold
-                     */
-                    priority?: number | null;
-                    /** @description The parameter assumes values ​​of 0 or 1, instead of false or true */
-                    isCompleted?: boolean;
-                    isDeleted: boolean;
-                    /** @description ID of the user who created the task */
-                    authorId?: string;
-                    /** @description IDs of users who is executing the task */
-                    assignees?: string[] | null;
-                    locations: {
-                        projectId: number;
-                        boardId: number | null;
-                        boardColumnId: number | null;
-                    }[];
-                    image?: string | null;
-                    /** @description You must use 0 or 1 instead of false or true */
-                    isPrivate?: boolean;
-                    /**
-                     * Format: date
-                     * @description Start date of the task in `Y-m-d` format
-                     */
-                    startDate?: string | null;
-                    /**
-                     * Format: date-time
-                     * @description Start date of the task in ISO 8601 format
-                     */
-                    startDateTime?: string | null;
-                    /**
-                     * Format: date
-                     * @description Due date of the task in `Y-m-d` format
-                     */
-                    dueDate?: string | null;
-                    /**
-                     * Format: date-time
-                     * @description Due date of the task in ISO 8601 format
-                     */
-                    dueDateTime?: string | null;
-                    /**
-                     * Format: date-time
-                     * @description Date the task was created in ISO 8601 format
-                     */
-                    createdAt: string;
-                    /**
-                     * Format: date-time
-                     * @description Date the task was last updated in ISO 8601 format
-                     */
-                    updatedAt: string;
-                    /**
-                     * Format: date-time
-                     * @description Date and time when the task was completed in `Y-m-d\TH:i:s\Z` format
-                     */
-                    completedAt?: string | null;
-                    tags?: number[];
-                    subscribers?: string[];
-                    subTasks?: number[];
-                    timeEntries: {
-                        /** Format: uuid */
-                        id: string;
-                        /** Format: uuid */
-                        userId: string;
-                        /** @enum {integer} */
-                        type: 1 | 2;
-                        /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
-                        isOvertime: boolean;
-                        /**
-                         * Format: date
-                         * @description The day of entry. In `Y-m-d` format
-                         */
-                        date: string;
-                        /** @description Time in minutes, cannot exceed 1440 */
-                        duration: number;
-                        durationSeconds: number;
-                        comment: string;
-                    }[];
-                    customFields?: {
-                        /** Format: uuid */
-                        readonly id?: string;
-                        name?: string | null;
-                        /** @enum {string} */
-                        type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                        config?: {
-                            /** @enum {string} */
-                            type: "number" | "currency" | "percent";
-                            precision: number | null;
-                            /**
-                             * @description Required if type = currency
-                             * @enum {number}
-                             */
-                            currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                        } | {
-                            /** @enum {string} */
-                            type: "radio" | "checbox";
-                        };
-                        /** @description Only for select and multiselect custom fields */
-                        options: {
-                            /** Format: uuid */
-                            readonly id?: string;
-                            name: string;
-                            /** @enum {string} */
-                            color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                        }[];
-                        value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
-                    }[];
-                    attachments?: {
-                        /** Format: uuid */
-                        id: string;
-                        /** Format: uuid */
-                        creatorId: string;
-                        /** @enum {string} */
-                        service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
-                        name: string;
-                        /**
-                         * Format: uri
-                         * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
-                         */
-                        url: string;
-                        /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
-                        size?: number;
-                        /** Format: date-time */
-                        createdAt: string;
-                    }[];
-                }[];
-                customFields?: {
-                    /** Format: uuid */
-                    readonly id?: string;
-                    name?: string | null;
-                    /** @enum {string} */
-                    type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                    config?: {
-                        /** @enum {string} */
-                        type: "number" | "currency" | "percent";
-                        precision: number | null;
-                        /**
-                         * @description Required if type = currency
-                         * @enum {number}
-                         */
-                        currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                    } | {
-                        /** @enum {string} */
-                        type: "radio" | "checbox";
-                    };
-                    /** @description Only for select and multiselect custom fields */
-                    options: {
-                        /** Format: uuid */
-                        readonly id?: string;
-                        name: string;
-                        /** @enum {string} */
-                        color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
-                    }[];
-                    value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
-                }[];
-                attachments?: {
-                    /** Format: uuid */
-                    id: string;
-                    /** Format: uuid */
-                    creatorId: string;
-                    /** @enum {string} */
-                    service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
-                    name: string;
-                    /**
-                     * Format: uri
-                     * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
-                     */
-                    url: string;
-                    /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
-                    size?: number;
-                    /** Format: date-time */
-                    createdAt: string;
-                }[];
-            };
-        };
-        "successful-response": {
-            success?: boolean;
-        };
-        CustomFieldCreateBody: {
-            name?: string | null;
-            /** @enum {string} */
-            type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-            config?: {
-                /** @enum {string} */
-                type: "number" | "currency" | "percent";
-                precision: number | null;
-                /**
-                 * @description Required if type = currency
-                 * @enum {number}
-                 */
-                currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-            } | {
-                /** @enum {string} */
-                type: "radio" | "checbox";
-            };
-        };
-        CustomFieldOption3: {
-            name: string;
-            /** @enum {string} */
-            color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "turquoise" | "green" | "light_green" | "dark_yellow" | "yellow";
-        };
-        CustomFieldUpdateBody: {
-            name?: string | null;
-            config?: {
-                /** @enum {string} */
-                type: "number" | "currency" | "percent";
-                precision: number | null;
-                /**
-                 * @description Required if type = currency
-                 * @enum {number}
-                 */
-                currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-            } | {
-                /** @enum {string} */
-                type: "radio" | "checbox";
-            };
-        };
-        TaskUpdateRequest: {
-            title?: string | null;
-            /** @enum {integer|null} */
-            priority?: 0 | 1 | 2 | 3 | null;
-            /** @enum {string|null} */
-            type?: "action" | "meet" | "call" | null;
-            /**
-             * Format: date
-             * @description The start date of the task in Y-m-d format.
-             *     Cannot be provided with startDateTime or dueDateTime
-             */
-            startDate?: string | null;
-            /**
-             * Format: date
-             * @description The due date of the task in Y-m-d format. Cannot be provided with startDateTime or dueDateTime
-             */
-            dueDate?: string | null;
-            /**
-             * Format: date-time
-             * @description The start datetime of the task in ISO 8601 format. Cannot be provided with startDate or dueDate
-             */
-            startDateTime?: string | null;
-            /**
-             * Format: date-time
-             * @description The due datetime of the task in ISO 8601 format. Cannot be provided with startDate or dueDate
-             */
-            dueDateTime?: string | null;
-            /** @description Time estimate in minutes */
-            duration?: number | null;
-            /** @description Array of tag ids */
-            tags?: number[];
-            /**
-             * @description Key-value object with custom field id and custom field value for the task
-             *
-             *     For example
-             *
-             *     ```
-             *     "customFields" : {
-             *         "<text_custom_field_id>": "Text value",
-             *         "<boolean_custom_field_id>": true,
-             *         "<datetime_custom_field_id>": "<ISO 8601 datetime string>",
-             *         "<select_custom_field_id>": "<custom_field_option_id>"
-             *         "<multiselect_custom_field_id>": ["<custom_field_option_id>"],
-             *         "<member_custom_field_id>": ["<user_id>"],
-             *         "<contact_custom_field_id>": "<contact_id>",
-             *         "<link_custom_field_id>": "Link value",
-             *         "<approval_custom_field_id>": ["<user_id>"]
-             *     }
-             *     ```
-             */
-            customFields?: Record<string, never>;
-        };
-        FunnelManageRequest: {
-            name?: string;
-            /** @default 1 */
-            currencyId: number;
-            /** @description You must use 0 or 1 instead of false or true */
-            isPrivate?: boolean;
-        };
-        FunnelStatusManageRequest: {
-            name?: string;
-        };
-        DealCreateRequest: {
-            title?: string | null;
-            /** Format: double */
-            amount?: number | null;
-            /** @enum {string|null} */
-            winStatus?: "won" | "lost" | "archived" | null;
-            description?: string | null;
-            assignees?: string[];
-            organizations?: string[];
-            contacts?: string[];
-            tags?: number[];
-            /**
-             * @description A key-value object with custom field id as key and custom field value
-             *
-             *     For example
-             *
-             *     ```
-             *     "customFields" : {
-             *         "<text_custom_field_id>": "Text value",
-             *         "<boolean_custom_field_id>": true,
-             *         "<datetime_custom_field_id>": "<ISO 8601 datetime string>",
-             *         "<select_custom_field_id>": "<custom_field_option_id>"
-             *         "<multiselect_custom_field_id>": ["<custom_field_option_id>"],
-             *         "<member_custom_field_id>": ["<user_id>"],
-             *         "<contact_custom_field_id>": "<contact_id>",
-             *         "<link_custom_field_id>": "https://example.com",
-             *         "<approval_custom_field_id>": ["<user_id>"]
-             *     }
-             *     ```
-             */
-            customFields?: Record<string, never>;
-        };
-        DealUpdateRequest: {
-            title?: string | null;
-            /** Format: double */
-            amount?: number | null;
-            /** @enum {string|null} */
-            winStatus?: "won" | "lost" | "archived" | null;
-            /**
-             * @description A key-value object with custom field id as key and custom field value
-             *
-             *     For example
-             *
-             *     ```
-             *     "customFields" : {
-             *         "<text_custom_field_id>": "Text value",
-             *         "<boolean_custom_field_id>": true,
-             *         "<datetime_custom_field_id>": "<ISO 8601 datetime string>",
-             *         "<select_custom_field_id>": "<custom_field_option_id>"
-             *         "<multiselect_custom_field_id>": ["<custom_field_option_id>"],
-             *         "<member_custom_field_id>": ["<user_id>"],
-             *         "<contact_custom_field_id>": "<contact_id>",
-             *         "<link_custom_field_id>": "https://example.com",
-             *         "<approval_custom_field_id>": ["<user_id>"]
-             *     }
-             *     ```
-             */
-            customFields?: Record<string, never>;
-        };
-        "crm-organization4": {
-            name?: string;
-            addresses?: string[];
-            emails?: string[];
-            phones?: string[];
-            responsibles?: string[];
-        };
-        "crm-contact5": {
-            lastName?: string | null;
-            firstName: string;
-            middleName?: string | null;
-            organizations?: string[] | null;
-            emails?: string[] | null;
-            phones?: string[] | null;
-            tags?: number[] | null;
-        };
-        /**
-         * @description A key-value object with custom field id as key and custom field value
-         *
-         *     For example
-         *
-         *     ```
-         *     "customFields" : {
-         *         "<text_custom_field_id>": "Text value",
-         *         "<boolean_custom_field_id>": true,
-         *         "<datetime_custom_field_id>": "<ISO 8601 datetime string>",
-         *         "<select_custom_field_id>": "<custom_field_option_id>"
-         *         "<multiselect_custom_field_id>": ["<custom_field_option_id>"],
-         *         "<member_custom_field_id>": ["<user_id>"],
-         *         "<contact_custom_field_id>": "<contact_id>",
-         *         "<link_custom_field_id>": "https://example.com",
-         *         "<approval_custom_field_id>": ["<user_id>"]
-         *     }
-         *     ```
-         */
-        "Custom field values": Record<string, never>;
-        Watchers: {
-            watchers: string[];
-        };
-        /** @description String identifier unique only within this resource in the workspace. */
-        "Slug ID": string;
-        "Time entry": {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            userId: string;
-            /** @enum {integer} */
-            type: 1 | 2;
-            /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
-            isOvertime: boolean;
-            /**
-             * Format: date
-             * @description The day of entry. In `Y-m-d` format
-             */
-            date: string;
-            /** @description Time in minutes, cannot exceed 1440 */
-            duration: number;
-            durationSeconds: number;
-            comment: string;
-        };
-        /** @enum {integer} */
-        "Time entry type": 1 | 2;
-        "Time entry request": {
-            /** Format: uuid */
-            userId: string;
-            /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
-            isOvertime: boolean;
-            /**
-             * Format: date
-             * @description The day of entry. In `Y-m-d` format
-             */
-            date: string;
-            /** @description Time in minutes */
-            duration: number;
-        };
     };
     responses: never;
     parameters: never;
@@ -7765,7 +2463,43 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    "get-ws": {
+    "get-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                        user?: {
+                            id?: string;
+                            email?: string;
+                            logoLink?: string;
+                            lastName?: unknown;
+                            firstName?: unknown;
+                            middleName?: unknown;
+                            about?: unknown;
+                            position?: unknown;
+                            language?: string;
+                            birthDate?: unknown;
+                            country?: unknown;
+                            timeZone?: string;
+                            phoneNumber?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "get-workspace": {
         parameters: {
             query?: never;
             header?: never;
@@ -7786,6 +2520,7 @@ export interface operations {
                             title?: string;
                             description?: string | null;
                             isPersonal?: boolean;
+                            /** Format: uri */
                             logo?: string | null;
                         };
                     };
@@ -7793,7 +2528,7 @@ export interface operations {
             };
         };
     };
-    "get-ws-members": {
+    "get-workspace-members": {
         parameters: {
             query?: never;
             header?: never;
@@ -7831,7 +2566,130 @@ export interface operations {
             };
         };
     };
-    "delete-ws-tags-2": {
+    "get-tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                        tags?: {
+                            /** Format: int64 */
+                            id: number;
+                            title: string;
+                            color: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "create-tag": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    title: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                        tag?: {
+                            /** Format: int64 */
+                            id: number;
+                            title: string;
+                            color: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "get-tag": {
+        parameters: {
+            query?: never;
+            header?: {
+                "Content-Type"?: string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        tag: {
+                            /** Format: int64 */
+                            id: number;
+                            title: string;
+                            color: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-tag": {
+        parameters: {
+            query?: never;
+            header?: {
+                "Content-Type"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    title: string;
+                    color: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "delete-tag": {
         parameters: {
             query?: never;
             header?: never;
@@ -7854,7 +2712,618 @@ export interface operations {
             };
         };
     };
-    "get-tm-projects-id": {
+    "get-global-custom-fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            /** Format: uuid */
+                            readonly id?: string;
+                            name?: string | null;
+                            /** @enum {string} */
+                            type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
+                            config?: unknown | unknown;
+                            options?: {
+                                /** Format: uuid */
+                                readonly id?: string;
+                                name: string;
+                                /** @enum {string} */
+                                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "create-global-custom-field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string | null;
+                    /** @enum {string} */
+                    type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
+                    config?: unknown | unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        customField: {
+                            /** Format: uuid */
+                            readonly id?: string;
+                            name?: string | null;
+                            /** @enum {string} */
+                            type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
+                            config?: unknown | unknown;
+                            options?: {
+                                /** Format: uuid */
+                                readonly id?: string;
+                                name: string;
+                                /** @enum {string} */
+                                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-global-custom-field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string | null;
+                    config?: unknown | unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        customField: {
+                            /** Format: uuid */
+                            readonly id?: string;
+                            name?: string | null;
+                            /** @enum {string} */
+                            type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
+                            config?: unknown | unknown;
+                            options?: {
+                                /** Format: uuid */
+                                readonly id?: string;
+                                name: string;
+                                /** @enum {string} */
+                                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "delete-global-custom-field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "transfer-global-custom-field-to-project": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    projectId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "transfer-global-custom-field-to-board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    boardId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "create-global-custom-field-option": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                custom_field_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @enum {string} */
+                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "turquoise" | "green" | "light_green" | "dark_yellow" | "yellow";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        option: {
+                            /** Format: uuid */
+                            readonly id?: string;
+                            name: string;
+                            /** @enum {string} */
+                            color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-global-custom-field-option": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                custom_field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @enum {string} */
+                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "turquoise" | "green" | "light_green" | "dark_yellow" | "yellow";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        option: {
+                            /** Format: uuid */
+                            readonly id?: string;
+                            name: string;
+                            /** @enum {string} */
+                            color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "delete-global-custom-field-option": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                custom_field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "move-global-custom-field-option": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                custom_field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description An custom field option id after which should be moved. Cannot be provided together with before.
+                     */
+                    after: string;
+                    /**
+                     * Format: uuid
+                     * @description An custom field option id before which should be moved. Cannot be provided together with after.
+                     */
+                    before: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "get-portfolios": {
+        parameters: {
+            query?: {
+                /** @description Search by portfolio name */
+                search?: string;
+                parentId?: number;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            parentId?: number | null;
+                            name: string;
+                            isPrivate: boolean;
+                        }[];
+                        hasMore: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "create-portfolio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                    parentId?: number | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            parentId?: number | null;
+                            name: string;
+                            isPrivate: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "get-portfolio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            parentId?: number | null;
+                            name: string;
+                            isPrivate: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-portfolio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            parentId?: number | null;
+                            name: string;
+                            isPrivate: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "delete-portfolio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "get-projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                        projects?: {
+                            id?: number;
+                            name?: string;
+                            logoLink?: string | null;
+                            description?: string | null;
+                            color?: string;
+                            /** @enum {integer} */
+                            status?: 1 | 2;
+                            /** @description You must use 0 or 1 instead of false or true */
+                            isPrivate?: boolean;
+                            portfolioId?: number | null;
+                            team?: string[];
+                            customFields?: {
+                                /** Format: uuid */
+                                readonly id?: string;
+                                name?: string | null;
+                                /** @enum {string} */
+                                type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
+                                config?: unknown | unknown;
+                                options?: {
+                                    /** Format: uuid */
+                                    readonly id?: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                                }[];
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "create-project": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                    logo?: string | null;
+                    /** @description You must use 0 or 1 instead of false or true */
+                    isPrivate: boolean;
+                    description?: string | null;
+                    portfolioId?: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                        project?: {
+                            id?: number;
+                            name?: string;
+                            logoLink?: string | null;
+                            description?: string | null;
+                            color?: string;
+                            /** @enum {integer} */
+                            status?: 1 | 2;
+                            /** @description You must use 0 or 1 instead of false or true */
+                            isPrivate?: boolean;
+                            portfolioId?: number | null;
+                            team?: string[];
+                            customFields?: {
+                                /** Format: uuid */
+                                readonly id?: string;
+                                name?: string | null;
+                                /** @enum {string} */
+                                type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
+                                config?: unknown | unknown;
+                                options?: {
+                                    /** Format: uuid */
+                                    readonly id?: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "get-project": {
         parameters: {
             query?: never;
             header?: never;
@@ -7890,20 +3359,8 @@ export interface operations {
                                 name?: string | null;
                                 /** @enum {string} */
                                 type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
-                                options: {
+                                config?: unknown | unknown;
+                                options?: {
                                     /** Format: uuid */
                                     readonly id?: string;
                                     name: string;
@@ -7917,7 +3374,40 @@ export interface operations {
             };
         };
     };
-    "delete-tm-boards-id": {
+    "update-project": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                    logo?: string | null;
+                    /** @description You must use 0 or 1 instead of false or true */
+                    isPrivate: boolean;
+                    color?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "delete-project": {
         parameters: {
             query?: never;
             header?: never;
@@ -7940,7 +3430,7 @@ export interface operations {
             };
         };
     };
-    "delete-tm-board-columns-id": {
+    "archive-project": {
         parameters: {
             query?: never;
             header?: never;
@@ -7963,7 +3453,1015 @@ export interface operations {
             };
         };
     };
-    "get-tm-tasks": {
+    "unarchive-project": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "create-project-custom-field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string | null;
+                    /** @enum {string} */
+                    type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
+                    config?: unknown | unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        customField: {
+                            /** Format: uuid */
+                            readonly id?: string;
+                            name?: string | null;
+                            /** @enum {string} */
+                            type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
+                            config?: unknown | unknown;
+                            options?: {
+                                /** Format: uuid */
+                                readonly id?: string;
+                                name: string;
+                                /** @enum {string} */
+                                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-project-custom-field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string | null;
+                    config?: unknown | unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        customField: {
+                            /** Format: uuid */
+                            readonly id?: string;
+                            name?: string | null;
+                            /** @enum {string} */
+                            type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
+                            config?: unknown | unknown;
+                            options?: {
+                                /** Format: uuid */
+                                readonly id?: string;
+                                name: string;
+                                /** @enum {string} */
+                                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "delete-project-custom-field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "transfer-project-custom-field-to-task-manager": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "transfer-project-custom-field-to-project": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    projectId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "transfer-project-custom-field-to-board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    boardId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "create-project-custom-field-option": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                custom_field_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @enum {string} */
+                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "turquoise" | "green" | "light_green" | "dark_yellow" | "yellow";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        option: {
+                            /** Format: uuid */
+                            readonly id?: string;
+                            name: string;
+                            /** @enum {string} */
+                            color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-project-custom-field-option": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                custom_field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @enum {string} */
+                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "turquoise" | "green" | "light_green" | "dark_yellow" | "yellow";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        option: {
+                            /** Format: uuid */
+                            readonly id?: string;
+                            name: string;
+                            /** @enum {string} */
+                            color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "delete-project-custom-field-option": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                custom_field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "move-project-custom-field-option": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                custom_field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description An custom field option id after which should be moved. Cannot be provided together with before.
+                     */
+                    after: string;
+                    /**
+                     * Format: uuid
+                     * @description An custom field option id before which should be moved. Cannot be provided together with after.
+                     */
+                    before: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "get-boards": {
+        parameters: {
+            query: {
+                projectId: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                        boards?: {
+                            /** @description Unique identifier of the board within the workspace */
+                            id: number;
+                            /** @description Board name */
+                            name: string;
+                            /** @description The project ID to which the board belongs */
+                            projectId: number;
+                            /** @description Private board sign */
+                            isPrivate: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "create-board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                    projectId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        board: {
+                            /** @description Unique identifier of the board within the workspace */
+                            id: number;
+                            /** @description Board name */
+                            name: string;
+                            /** @description The project ID to which the board belongs */
+                            projectId: number;
+                            /** @description Private board sign */
+                            isPrivate: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "delete-board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "move-board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @description Board ID after which the board should be placed. If null or omitted, the board will be placed at the top */
+                    upperBoardId?: number | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "create-board-custom-field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string | null;
+                    /** @enum {string} */
+                    type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
+                    config?: unknown | unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        customField: {
+                            /** Format: uuid */
+                            readonly id?: string;
+                            name?: string | null;
+                            /** @enum {string} */
+                            type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
+                            config?: unknown | unknown;
+                            options?: {
+                                /** Format: uuid */
+                                readonly id?: string;
+                                name: string;
+                                /** @enum {string} */
+                                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-board-custom-field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string | null;
+                    config?: unknown | unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        customField: {
+                            /** Format: uuid */
+                            readonly id?: string;
+                            name?: string | null;
+                            /** @enum {string} */
+                            type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
+                            config?: unknown | unknown;
+                            options?: {
+                                /** Format: uuid */
+                                readonly id?: string;
+                                name: string;
+                                /** @enum {string} */
+                                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "delete-board-custom-field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "transfer-board-custom-field-to-task-manager": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board_id: number;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "transfer-board-custom-field-to-project": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board_id: number;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    projectId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "transfer-board-custom-field-to-board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board_id: number;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    boardId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "create-board-custom-field-option": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board_id: string;
+                custom_field_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @enum {string} */
+                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "turquoise" | "green" | "light_green" | "dark_yellow" | "yellow";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        option: {
+                            /** Format: uuid */
+                            readonly id?: string;
+                            name: string;
+                            /** @enum {string} */
+                            color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-board-custom-field-option": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board_id: string;
+                custom_field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @enum {string} */
+                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "turquoise" | "green" | "light_green" | "dark_yellow" | "yellow";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        option: {
+                            /** Format: uuid */
+                            readonly id?: string;
+                            name: string;
+                            /** @enum {string} */
+                            color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "delete-board-custom-field-option": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board_id: string;
+                custom_field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "move-board-custom-field-option": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board_id: string;
+                custom_field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description An custom field option id after which should be moved. Cannot be provided together with before.
+                     */
+                    after: string;
+                    /**
+                     * Format: uuid
+                     * @description An custom field option id before which should be moved. Cannot be provided together with after.
+                     */
+                    before: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "get-board-columns": {
+        parameters: {
+            query: {
+                boardId: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                        boardColumns?: {
+                            id: number;
+                            name: string;
+                            boardId: number;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "create-board-column": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                    boardId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                        boardColumn?: {
+                            id: number;
+                            name: string;
+                            boardId: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-board-column": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "delete-board-column": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "move-board-column": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    upperBoardColumnId: number | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "get-tasks": {
         parameters: {
             query?: {
                 day?: string;
@@ -8103,19 +4601,7 @@ export interface operations {
                                 name?: string | null;
                                 /** @enum {string} */
                                 type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
+                                config?: unknown | unknown;
                                 /** @description Only for select and multiselect custom fields */
                                 options: {
                                     /** Format: uuid */
@@ -8124,7 +4610,7 @@ export interface operations {
                                     /** @enum {string} */
                                     color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
                                 }[];
-                                value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
+                                value: null & (string | number | boolean | unknown[] | Record<string, never>);
                             }[];
                             attachments?: {
                                 /** Format: uuid */
@@ -8151,7 +4637,1238 @@ export interface operations {
             };
         };
     };
-    "crm-get-funnels": {
+    "create-task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    description?: string | null;
+                    day?: string | null;
+                    parentId?: number | null;
+                    userId?: string | null;
+                    locations: {
+                        projectId: number;
+                        boardColumnId: number | null;
+                    }[];
+                    /** @enum {string} */
+                    type?: "action" | "meet" | "call";
+                    /** @enum {integer|null} */
+                    priority?: 0 | 1 | 2 | 3 | null;
+                    /**
+                     * @description Key-value object with custom field id and custom field value for the task
+                     *
+                     *     For example
+                     *
+                     *     ```
+                     *     "customFields" : {
+                     *         "<text_custom_field_id>": "Text value",
+                     *         "<boolean_custom_field_id>": true,
+                     *         "<datetime_custom_field_id>": "<ISO 8601 datetime string>",
+                     *         "<select_custom_field_id>": "<custom_field_option_id>"
+                     *         "<multiselect_custom_field_id>": ["<custom_field_option_id>"],
+                     *         "<member_custom_field_id>": ["<user_id>"],
+                     *         "<contact_custom_field_id>": "<contact_id>",
+                     *         "<link_custom_field_id>": "Link value",
+                     *         "<approval_custom_field_id>": ["<user_id>"]
+                     *     }
+                     *     ```
+                     */
+                    customFields?: Record<string, never>;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                        task?: {
+                            id?: number;
+                            parentId?: number | null;
+                            title?: string;
+                            description?: string | null;
+                            /** @description In minutes */
+                            duration?: number | null;
+                            overdue: number;
+                            /** @enum {string} */
+                            type?: "action" | "meet" | "call";
+                            /**
+                             * @description 0 - Low
+                             *     1 - Medium
+                             *     2 - High
+                             *     3 - Hold
+                             */
+                            priority?: number | null;
+                            /** @description The parameter assumes values ​​of 0 or 1, instead of false or true */
+                            isCompleted?: boolean;
+                            isDeleted: boolean;
+                            /** @description ID of the user who created the task */
+                            authorId?: string;
+                            /** @description IDs of users who is executing the task */
+                            assignees?: string[] | null;
+                            locations: {
+                                projectId: number;
+                                boardId: number | null;
+                                boardColumnId: number | null;
+                            }[];
+                            image?: string | null;
+                            /** @description You must use 0 or 1 instead of false or true */
+                            isPrivate?: boolean;
+                            /**
+                             * Format: date
+                             * @description Start date of the task in `Y-m-d` format
+                             */
+                            startDate?: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Start date of the task in ISO 8601 format
+                             */
+                            startDateTime?: string | null;
+                            /**
+                             * Format: date
+                             * @description Due date of the task in `Y-m-d` format
+                             */
+                            dueDate?: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Due date of the task in ISO 8601 format
+                             */
+                            dueDateTime?: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Date the task was created in ISO 8601 format
+                             */
+                            createdAt: string;
+                            /**
+                             * Format: date-time
+                             * @description Date the task was last updated in ISO 8601 format
+                             */
+                            updatedAt: string;
+                            /**
+                             * Format: date-time
+                             * @description Date and time when the task was completed in `Y-m-d\TH:i:s\Z` format
+                             */
+                            completedAt?: string | null;
+                            tags?: number[];
+                            subscribers?: string[];
+                            subTasks?: number[];
+                            timeEntries: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                userId: string;
+                                /** @enum {integer} */
+                                type: 1 | 2;
+                                /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
+                                isOvertime: boolean;
+                                /**
+                                 * Format: date
+                                 * @description The day of entry. In `Y-m-d` format
+                                 */
+                                date: string;
+                                /** @description Time in minutes, cannot exceed 1440 */
+                                duration: number;
+                                durationSeconds: number;
+                                comment: string;
+                            }[];
+                            customFields?: {
+                                /** Format: uuid */
+                                readonly id?: string;
+                                name?: string | null;
+                                /** @enum {string} */
+                                type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
+                                config?: unknown | unknown;
+                                /** @description Only for select and multiselect custom fields */
+                                options: {
+                                    /** Format: uuid */
+                                    readonly id?: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                                }[];
+                                value: null & (string | number | boolean | unknown[] | Record<string, never>);
+                            }[];
+                            attachments?: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                creatorId: string;
+                                /** @enum {string} */
+                                service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
+                                name: string;
+                                /**
+                                 * Format: uri
+                                 * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
+                                 */
+                                url: string;
+                                /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
+                                size?: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "get-task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                        task?: {
+                            id?: number;
+                            parentId?: number | null;
+                            title?: string;
+                            description?: string | null;
+                            /** @description In minutes */
+                            duration?: number | null;
+                            overdue: number;
+                            /** @enum {string} */
+                            type?: "action" | "meet" | "call";
+                            /**
+                             * @description 0 - Low
+                             *     1 - Medium
+                             *     2 - High
+                             *     3 - Hold
+                             */
+                            priority?: number | null;
+                            /** @description The parameter assumes values ​​of 0 or 1, instead of false or true */
+                            isCompleted?: boolean;
+                            isDeleted: boolean;
+                            /** @description ID of the user who created the task */
+                            authorId?: string;
+                            /** @description IDs of users who is executing the task */
+                            assignees?: string[] | null;
+                            locations: {
+                                projectId: number;
+                                boardId: number | null;
+                                boardColumnId: number | null;
+                            }[];
+                            image?: string | null;
+                            /** @description You must use 0 or 1 instead of false or true */
+                            isPrivate?: boolean;
+                            /**
+                             * Format: date
+                             * @description Start date of the task in `Y-m-d` format
+                             */
+                            startDate?: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Start date of the task in ISO 8601 format
+                             */
+                            startDateTime?: string | null;
+                            /**
+                             * Format: date
+                             * @description Due date of the task in `Y-m-d` format
+                             */
+                            dueDate?: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Due date of the task in ISO 8601 format
+                             */
+                            dueDateTime?: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Date the task was created in ISO 8601 format
+                             */
+                            createdAt: string;
+                            /**
+                             * Format: date-time
+                             * @description Date the task was last updated in ISO 8601 format
+                             */
+                            updatedAt: string;
+                            /**
+                             * Format: date-time
+                             * @description Date and time when the task was completed in `Y-m-d\TH:i:s\Z` format
+                             */
+                            completedAt?: string | null;
+                            tags?: number[];
+                            subscribers?: string[];
+                            subTasks?: number[];
+                            timeEntries: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                userId: string;
+                                /** @enum {integer} */
+                                type: 1 | 2;
+                                /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
+                                isOvertime: boolean;
+                                /**
+                                 * Format: date
+                                 * @description The day of entry. In `Y-m-d` format
+                                 */
+                                date: string;
+                                /** @description Time in minutes, cannot exceed 1440 */
+                                duration: number;
+                                durationSeconds: number;
+                                comment: string;
+                            }[];
+                            customFields?: {
+                                /** Format: uuid */
+                                readonly id?: string;
+                                name?: string | null;
+                                /** @enum {string} */
+                                type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
+                                config?: unknown | unknown;
+                                /** @description Only for select and multiselect custom fields */
+                                options: {
+                                    /** Format: uuid */
+                                    readonly id?: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                                }[];
+                                value: null & (string | number | boolean | unknown[] | Record<string, never>);
+                            }[];
+                            attachments?: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                creatorId: string;
+                                /** @enum {string} */
+                                service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
+                                name: string;
+                                /**
+                                 * Format: uri
+                                 * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
+                                 */
+                                url: string;
+                                /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
+                                size?: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    title?: string | null;
+                    /** @enum {integer|null} */
+                    priority?: 0 | 1 | 2 | 3 | null;
+                    /** @enum {string|null} */
+                    type?: "action" | "meet" | "call" | null;
+                    /**
+                     * Format: date
+                     * @description The start date of the task in Y-m-d format.
+                     *     Cannot be provided with startDateTime or dueDateTime
+                     */
+                    startDate?: string | null;
+                    /**
+                     * Format: date
+                     * @description The due date of the task in Y-m-d format. Cannot be provided with startDateTime or dueDateTime
+                     */
+                    dueDate?: string | null;
+                    /**
+                     * Format: date-time
+                     * @description The start datetime of the task in ISO 8601 format. Cannot be provided with startDate or dueDate
+                     */
+                    startDateTime?: string | null;
+                    /**
+                     * Format: date-time
+                     * @description The due datetime of the task in ISO 8601 format. Cannot be provided with startDate or dueDate
+                     */
+                    dueDateTime?: string | null;
+                    /** @description Time estimate in minutes */
+                    duration?: number | null;
+                    /** @description Array of tag ids */
+                    tags?: number[];
+                    /**
+                     * @description Key-value object with custom field id and custom field value for the task
+                     *
+                     *     For example
+                     *
+                     *     ```
+                     *     "customFields" : {
+                     *         "<text_custom_field_id>": "Text value",
+                     *         "<boolean_custom_field_id>": true,
+                     *         "<datetime_custom_field_id>": "<ISO 8601 datetime string>",
+                     *         "<select_custom_field_id>": "<custom_field_option_id>"
+                     *         "<multiselect_custom_field_id>": ["<custom_field_option_id>"],
+                     *         "<member_custom_field_id>": ["<user_id>"],
+                     *         "<contact_custom_field_id>": "<contact_id>",
+                     *         "<link_custom_field_id>": "Link value",
+                     *         "<approval_custom_field_id>": ["<user_id>"]
+                     *     }
+                     *     ```
+                     */
+                    customFields?: Record<string, never>;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                        task: {
+                            id?: number;
+                            parentId?: number | null;
+                            title?: string;
+                            description?: string | null;
+                            /** @description In minutes */
+                            duration?: number | null;
+                            overdue: number;
+                            /** @enum {string} */
+                            type?: "action" | "meet" | "call";
+                            /**
+                             * @description 0 - Low
+                             *     1 - Medium
+                             *     2 - High
+                             *     3 - Hold
+                             */
+                            priority?: number | null;
+                            /** @description The parameter assumes values ​​of 0 or 1, instead of false or true */
+                            isCompleted?: boolean;
+                            isDeleted: boolean;
+                            /** @description ID of the user who created the task */
+                            authorId?: string;
+                            /** @description IDs of users who is executing the task */
+                            assignees?: string[] | null;
+                            locations: {
+                                projectId: number;
+                                boardId: number | null;
+                                boardColumnId: number | null;
+                            }[];
+                            image?: string | null;
+                            /** @description You must use 0 or 1 instead of false or true */
+                            isPrivate?: boolean;
+                            /**
+                             * Format: date
+                             * @description Start date of the task in `Y-m-d` format
+                             */
+                            startDate?: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Start date of the task in ISO 8601 format
+                             */
+                            startDateTime?: string | null;
+                            /**
+                             * Format: date
+                             * @description Due date of the task in `Y-m-d` format
+                             */
+                            dueDate?: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Due date of the task in ISO 8601 format
+                             */
+                            dueDateTime?: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Date the task was created in ISO 8601 format
+                             */
+                            createdAt: string;
+                            /**
+                             * Format: date-time
+                             * @description Date the task was last updated in ISO 8601 format
+                             */
+                            updatedAt: string;
+                            /**
+                             * Format: date-time
+                             * @description Date and time when the task was completed in `Y-m-d\TH:i:s\Z` format
+                             */
+                            completedAt?: string | null;
+                            tags?: number[];
+                            subscribers?: string[];
+                            subTasks?: number[];
+                            timeEntries: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                userId: string;
+                                /** @enum {integer} */
+                                type: 1 | 2;
+                                /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
+                                isOvertime: boolean;
+                                /**
+                                 * Format: date
+                                 * @description The day of entry. In `Y-m-d` format
+                                 */
+                                date: string;
+                                /** @description Time in minutes, cannot exceed 1440 */
+                                duration: number;
+                                durationSeconds: number;
+                                comment: string;
+                            }[];
+                            customFields?: {
+                                /** Format: uuid */
+                                readonly id?: string;
+                                name?: string | null;
+                                /** @enum {string} */
+                                type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
+                                config?: unknown | unknown;
+                                /** @description Only for select and multiselect custom fields */
+                                options: {
+                                    /** Format: uuid */
+                                    readonly id?: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                                }[];
+                                value: null & (string | number | boolean | unknown[] | Record<string, never>);
+                            }[];
+                            attachments?: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                creatorId: string;
+                                /** @enum {string} */
+                                service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
+                                name: string;
+                                /**
+                                 * Format: uri
+                                 * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
+                                 */
+                                url: string;
+                                /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
+                                size?: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "delete-task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "complete-task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "text/plain": string;
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "uncomplete-task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "text/plain": string;
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "change-task-board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    boardId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "change-task-board-column": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    boardColumnId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "add-task-to-project": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    projectId: number;
+                    /** @description To add task to the board column. Set null to remove from the board */
+                    boardColumnId?: number | null;
+                    /** @description Task id. To sort task in the board column */
+                    after?: number;
+                    /** @description Task id. To sort task in the board column. */
+                    before?: number;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    "remove-task-from-project": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    projectId: number;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    "upload-task-attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * @description Max file size is 100MB
+                     * @example
+                     */
+                    "files[]": string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            creatorId: string;
+                            /** @enum {string} */
+                            service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
+                            name: string;
+                            /**
+                             * Format: uri
+                             * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
+                             */
+                            url: string;
+                            /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
+                            size?: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "add-watchers-to-task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    watchers: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "remove-watchers-from-task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    watchers: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "start-task-timer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "stop-task-timer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "create-task-time-entry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    userId: string;
+                    /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
+                    isOvertime: boolean;
+                    /**
+                     * Format: date
+                     * @description The day of entry. In `Y-m-d` format
+                     */
+                    date: string;
+                    /** @description Time in minutes */
+                    duration: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            userId: string;
+                            /** @enum {integer} */
+                            type: 1 | 2;
+                            /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
+                            isOvertime: boolean;
+                            /**
+                             * Format: date
+                             * @description The day of entry. In `Y-m-d` format
+                             */
+                            date: string;
+                            /** @description Time in minutes, cannot exceed 1440 */
+                            duration: number;
+                            durationSeconds: number;
+                            comment: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-task-time-entry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+                time_entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    userId: string;
+                    /** @description The parameter assumes values of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
+                    isOvertime: boolean;
+                    /**
+                     * Format: date
+                     * @description The day of entry. In `Y-m-d` format
+                     */
+                    date: string;
+                    /** @description Time in minutes */
+                    duration: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            userId: string;
+                            /** @enum {integer} */
+                            type: 1 | 2;
+                            /** @description The parameter assumes values ​​of 0 or 1, instead of false or true. A flag indicating that the entry was overtime */
+                            isOvertime: boolean;
+                            /**
+                             * Format: date
+                             * @description The day of entry. In `Y-m-d` format
+                             */
+                            date: string;
+                            /** @description Time in minutes, cannot exceed 1440 */
+                            duration: number;
+                            durationSeconds: number;
+                            comment: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "delete-task-time-entry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+                time_entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "add-assignees-to-task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                taskId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    assignees: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "remove-assignees-from-task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                taskId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    assignees: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "change-task-parent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                taskId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    parentId: number | null;
+                    after?: number | null;
+                    before?: number | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "get-task-comments": {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                taskId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Task comments */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        comments: {
+                            id: number;
+                            parentId: number | null;
+                            /** Format: uuid */
+                            authorId: string;
+                            /** @description Comment content in Markdown format. */
+                            markdown: string;
+                            /**
+                             * Format: date-time
+                             * @description Date and time in UTC using ISO 8601 Zulu format.
+                             */
+                            createdAt: string;
+                            /**
+                             * Format: date-time
+                             * @description Date and time in UTC using ISO 8601 Zulu format.
+                             */
+                            updatedAt: string;
+                        }[];
+                        hasMore: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "create-task-comment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                taskId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Parent comment ID. The comment must exist in the current workspace and must not be deleted. */
+                    parentId?: number | null;
+                    /** @description Markdown text. Attachments are not supported and cause a validation error. */
+                    markdown: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Comment created */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        comment: {
+                            id: number;
+                            parentId: number | null;
+                            /** Format: uuid */
+                            authorId: string;
+                            /** @description Comment content in Markdown format. */
+                            markdown: string;
+                            /**
+                             * Format: date-time
+                             * @description Date and time in UTC using ISO 8601 Zulu format.
+                             */
+                            createdAt: string;
+                            /**
+                             * Format: date-time
+                             * @description Date and time in UTC using ISO 8601 Zulu format.
+                             */
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "delete-task-comment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                commentId: number;
+                taskId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Comment deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "get-funnels": {
         parameters: {
             query?: never;
             header?: never;
@@ -8197,20 +5914,8 @@ export interface operations {
                                 name?: string | null;
                                 /** @enum {string} */
                                 type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
-                                options: {
+                                config?: unknown | unknown;
+                                options?: {
                                     /** Format: uuid */
                                     readonly id?: string;
                                     name: string;
@@ -8224,7 +5929,7 @@ export interface operations {
             };
         };
     };
-    "crm-create-funnel": {
+    "create-funnel": {
         parameters: {
             query?: never;
             header?: never;
@@ -8237,7 +5942,6 @@ export interface operations {
                     name?: string;
                     /** @default 1 */
                     currencyId?: number;
-                    /** @description You must use 0 or 1 instead of false or true */
                     isPrivate?: boolean;
                 };
             };
@@ -8281,20 +5985,8 @@ export interface operations {
                                 name?: string | null;
                                 /** @enum {string} */
                                 type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
-                                options: {
+                                config?: unknown | unknown;
+                                options?: {
                                     /** Format: uuid */
                                     readonly id?: string;
                                     name: string;
@@ -8308,7 +6000,7 @@ export interface operations {
             };
         };
     };
-    "crm-get-funnel": {
+    "get-funnel": {
         parameters: {
             query?: never;
             header?: never;
@@ -8357,20 +6049,8 @@ export interface operations {
                                 name?: string | null;
                                 /** @enum {string} */
                                 type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
-                                options: {
+                                config?: unknown | unknown;
+                                options?: {
                                     /** Format: uuid */
                                     readonly id?: string;
                                     name: string;
@@ -8384,7 +6064,7 @@ export interface operations {
             };
         };
     };
-    "crm-update-funnel": {
+    "update-funnel": {
         parameters: {
             query?: never;
             header?: never;
@@ -8443,20 +6123,8 @@ export interface operations {
                                 name?: string | null;
                                 /** @enum {string} */
                                 type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
-                                options: {
+                                config?: unknown | unknown;
+                                options?: {
                                     /** Format: uuid */
                                     readonly id?: string;
                                     name: string;
@@ -8470,7 +6138,7 @@ export interface operations {
             };
         };
     };
-    "crm-delete-funnel": {
+    "delete-funnel": {
         parameters: {
             query?: never;
             header?: never;
@@ -8493,7 +6161,307 @@ export interface operations {
             };
         };
     };
-    "crm-get-funnel-statuses": {
+    "create-funnel-custom-field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                funnel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string | null;
+                    /** @enum {string} */
+                    type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
+                    config?: unknown | unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        customField: {
+                            /** Format: uuid */
+                            readonly id?: string;
+                            name?: string | null;
+                            /** @enum {string} */
+                            type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
+                            config?: unknown | unknown;
+                            options?: {
+                                /** Format: uuid */
+                                readonly id?: string;
+                                name: string;
+                                /** @enum {string} */
+                                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-funnel-custom-field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                funnel_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string | null;
+                    config?: unknown | unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        customField: {
+                            /** Format: uuid */
+                            readonly id?: string;
+                            name?: string | null;
+                            /** @enum {string} */
+                            type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval" | "number";
+                            config?: unknown | unknown;
+                            options?: {
+                                /** Format: uuid */
+                                readonly id?: string;
+                                name: string;
+                                /** @enum {string} */
+                                color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "delete-funnel-custom-field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                funnel_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "move-funnel-custom-field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                funnel_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description An custom field id after which should be moved. Cannot be provided together with before.
+                     */
+                    after: string;
+                    /**
+                     * Format: uuid
+                     * @description An custom field id before which should be moved. Cannot be provided together with after.
+                     */
+                    before: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "create-funnel-custom-field-option": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                funnel_id: string;
+                custom_field_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @enum {string} */
+                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "turquoise" | "green" | "light_green" | "dark_yellow" | "yellow";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        option: {
+                            /** Format: uuid */
+                            readonly id?: string;
+                            name: string;
+                            /** @enum {string} */
+                            color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-funnel-custom-field-option": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                funnel_id: string;
+                custom_field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @enum {string} */
+                    color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "turquoise" | "green" | "light_green" | "dark_yellow" | "yellow";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        option: {
+                            /** Format: uuid */
+                            readonly id?: string;
+                            name: string;
+                            /** @enum {string} */
+                            color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "delete-funnel-custom-field-option": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                funnel_id: string;
+                custom_field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "move-funnel-custom-field-option": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                funnel_id: string;
+                custom_field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description An custom field option id after which should be moved. Cannot be provided together with before.
+                     */
+                    after: string;
+                    /**
+                     * Format: uuid
+                     * @description An custom field option id before which should be moved. Cannot be provided together with after.
+                     */
+                    before: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "get-funnel-statuses": {
         parameters: {
             query?: never;
             header?: never;
@@ -8529,7 +6497,7 @@ export interface operations {
             };
         };
     };
-    "crm-create-funnel-status": {
+    "create-funnel-status": {
         parameters: {
             query?: never;
             header?: never;
@@ -8572,7 +6540,7 @@ export interface operations {
             };
         };
     };
-    "crm-get-funnel-status": {
+    "get-funnel-status": {
         parameters: {
             query?: never;
             header?: never;
@@ -8609,7 +6577,7 @@ export interface operations {
             };
         };
     };
-    "crm-update-funnel-status": {
+    "update-funnel-status": {
         parameters: {
             query?: never;
             header?: never;
@@ -8652,7 +6620,7 @@ export interface operations {
             };
         };
     };
-    "crm-delete-funnel-status": {
+    "delete-funnel-status": {
         parameters: {
             query?: never;
             header?: never;
@@ -8675,7 +6643,7 @@ export interface operations {
             };
         };
     };
-    "crm-get-funnel-status-deals": {
+    "get-funnel-status-deals": {
         parameters: {
             query?: {
                 search?: string;
@@ -8827,19 +6795,7 @@ export interface operations {
                                     name?: string | null;
                                     /** @enum {string} */
                                     type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                                    config?: {
-                                        /** @enum {string} */
-                                        type: "number" | "currency" | "percent";
-                                        precision: number | null;
-                                        /**
-                                         * @description Required if type = currency
-                                         * @enum {number}
-                                         */
-                                        currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "radio" | "checbox";
-                                    };
+                                    config?: unknown | unknown;
                                     /** @description Only for select and multiselect custom fields */
                                     options: {
                                         /** Format: uuid */
@@ -8848,7 +6804,7 @@ export interface operations {
                                         /** @enum {string} */
                                         color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
                                     }[];
-                                    value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
+                                    value: null & (string | number | boolean | unknown[] | Record<string, never>);
                                 }[];
                                 attachments?: {
                                     /** Format: uuid */
@@ -8875,19 +6831,7 @@ export interface operations {
                                 name?: string | null;
                                 /** @enum {string} */
                                 type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
+                                config?: unknown | unknown;
                                 /** @description Only for select and multiselect custom fields */
                                 options: {
                                     /** Format: uuid */
@@ -8896,7 +6840,7 @@ export interface operations {
                                     /** @enum {string} */
                                     color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
                                 }[];
-                                value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
+                                value: null & (string | number | boolean | unknown[] | Record<string, never>);
                             }[];
                             attachments?: {
                                 /** Format: uuid */
@@ -8923,7 +6867,7 @@ export interface operations {
             };
         };
     };
-    "crm-create-funnel-status-deal": {
+    "create-funnel-status-deal": {
         parameters: {
             query?: never;
             header?: never;
@@ -9093,19 +7037,7 @@ export interface operations {
                                     name?: string | null;
                                     /** @enum {string} */
                                     type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                                    config?: {
-                                        /** @enum {string} */
-                                        type: "number" | "currency" | "percent";
-                                        precision: number | null;
-                                        /**
-                                         * @description Required if type = currency
-                                         * @enum {number}
-                                         */
-                                        currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "radio" | "checbox";
-                                    };
+                                    config?: unknown | unknown;
                                     /** @description Only for select and multiselect custom fields */
                                     options: {
                                         /** Format: uuid */
@@ -9114,7 +7046,7 @@ export interface operations {
                                         /** @enum {string} */
                                         color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
                                     }[];
-                                    value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
+                                    value: null & (string | number | boolean | unknown[] | Record<string, never>);
                                 }[];
                                 attachments?: {
                                     /** Format: uuid */
@@ -9141,19 +7073,7 @@ export interface operations {
                                 name?: string | null;
                                 /** @enum {string} */
                                 type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
+                                config?: unknown | unknown;
                                 /** @description Only for select and multiselect custom fields */
                                 options: {
                                     /** Format: uuid */
@@ -9162,7 +7082,7 @@ export interface operations {
                                     /** @enum {string} */
                                     color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
                                 }[];
-                                value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
+                                value: null & (string | number | boolean | unknown[] | Record<string, never>);
                             }[];
                             attachments?: {
                                 /** Format: uuid */
@@ -9188,7 +7108,7 @@ export interface operations {
             };
         };
     };
-    "crm-get-deal": {
+    "get-deal": {
         parameters: {
             query?: never;
             header?: never;
@@ -9323,19 +7243,7 @@ export interface operations {
                                     name?: string | null;
                                     /** @enum {string} */
                                     type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                                    config?: {
-                                        /** @enum {string} */
-                                        type: "number" | "currency" | "percent";
-                                        precision: number | null;
-                                        /**
-                                         * @description Required if type = currency
-                                         * @enum {number}
-                                         */
-                                        currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "radio" | "checbox";
-                                    };
+                                    config?: unknown | unknown;
                                     /** @description Only for select and multiselect custom fields */
                                     options: {
                                         /** Format: uuid */
@@ -9344,7 +7252,7 @@ export interface operations {
                                         /** @enum {string} */
                                         color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
                                     }[];
-                                    value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
+                                    value: null & (string | number | boolean | unknown[] | Record<string, never>);
                                 }[];
                                 attachments?: {
                                     /** Format: uuid */
@@ -9371,19 +7279,7 @@ export interface operations {
                                 name?: string | null;
                                 /** @enum {string} */
                                 type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
+                                config?: unknown | unknown;
                                 /** @description Only for select and multiselect custom fields */
                                 options: {
                                     /** Format: uuid */
@@ -9392,7 +7288,7 @@ export interface operations {
                                     /** @enum {string} */
                                     color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
                                 }[];
-                                value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
+                                value: null & (string | number | boolean | unknown[] | Record<string, never>);
                             }[];
                             attachments?: {
                                 /** Format: uuid */
@@ -9418,7 +7314,7 @@ export interface operations {
             };
         };
     };
-    "crm-update-deal": {
+    "update-deal": {
         parameters: {
             query?: never;
             header?: never;
@@ -9583,19 +7479,7 @@ export interface operations {
                                     name?: string | null;
                                     /** @enum {string} */
                                     type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                                    config?: {
-                                        /** @enum {string} */
-                                        type: "number" | "currency" | "percent";
-                                        precision: number | null;
-                                        /**
-                                         * @description Required if type = currency
-                                         * @enum {number}
-                                         */
-                                        currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "radio" | "checbox";
-                                    };
+                                    config?: unknown | unknown;
                                     /** @description Only for select and multiselect custom fields */
                                     options: {
                                         /** Format: uuid */
@@ -9604,7 +7488,7 @@ export interface operations {
                                         /** @enum {string} */
                                         color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
                                     }[];
-                                    value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
+                                    value: null & (string | number | boolean | unknown[] | Record<string, never>);
                                 }[];
                                 attachments?: {
                                     /** Format: uuid */
@@ -9631,19 +7515,7 @@ export interface operations {
                                 name?: string | null;
                                 /** @enum {string} */
                                 type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
+                                config?: unknown | unknown;
                                 /** @description Only for select and multiselect custom fields */
                                 options: {
                                     /** Format: uuid */
@@ -9652,7 +7524,7 @@ export interface operations {
                                     /** @enum {string} */
                                     color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
                                 }[];
-                                value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
+                                value: null & (string | number | boolean | unknown[] | Record<string, never>);
                             }[];
                             attachments?: {
                                 /** Format: uuid */
@@ -9678,7 +7550,7 @@ export interface operations {
             };
         };
     };
-    "crm-delete-deal": {
+    "delete-deal": {
         parameters: {
             query?: never;
             header?: never;
@@ -9701,7 +7573,7 @@ export interface operations {
             };
         };
     };
-    "crm-patch-deal": {
+    "patch-deal": {
         parameters: {
             query?: never;
             header?: never;
@@ -9759,7 +7631,7 @@ export interface operations {
             };
         };
     };
-    "crm-move-deal": {
+    "move-deal": {
         parameters: {
             query?: never;
             header?: never;
@@ -9790,7 +7662,7 @@ export interface operations {
             };
         };
     };
-    "crm-update-deal-funnel": {
+    "update-deal-funnel": {
         parameters: {
             query?: never;
             header?: never;
@@ -9819,7 +7691,7 @@ export interface operations {
             };
         };
     };
-    "crm-update-deal-status": {
+    "update-deal-status": {
         parameters: {
             query?: never;
             header?: never;
@@ -9848,7 +7720,245 @@ export interface operations {
             };
         };
     };
-    "crm-deal-attach-task": {
+    "add-assignee-to-deal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    assigneeId: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "remove-assignee-from-deal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    assigneeId: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "add-contact-to-deal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    contactId: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "remove-contact-from-deal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    contactId: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "add-organization-to-deal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    organizationId: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "remove-organization-from-deal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    organizationId: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "add-tag-to-deal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    tag: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "remove-tag-from-deal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    tag: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "add-task-to-deal": {
         parameters: {
             query?: never;
             header?: never;
@@ -9961,19 +8071,7 @@ export interface operations {
                                 name?: string | null;
                                 /** @enum {string} */
                                 type: "text" | "boolean" | "datetime" | "select" | "multiselect" | "member" | "contact" | "link" | "approval";
-                                config?: {
-                                    /** @enum {string} */
-                                    type: "number" | "currency" | "percent";
-                                    precision: number | null;
-                                    /**
-                                     * @description Required if type = currency
-                                     * @enum {number}
-                                     */
-                                    currency?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-                                } | {
-                                    /** @enum {string} */
-                                    type: "radio" | "checbox";
-                                };
+                                config?: unknown | unknown;
                                 /** @description Only for select and multiselect custom fields */
                                 options: {
                                     /** Format: uuid */
@@ -9982,7 +8080,7 @@ export interface operations {
                                     /** @enum {string} */
                                     color: "blue" | "light_blue" | "dark_purple" | "purple" | "dark_pink" | "pink" | "light_pink" | "red" | "dark_green" | "green" | "light_green" | "dark_yellow";
                                 }[];
-                                value: (null) & (string | number | boolean | unknown[] | Record<string, never>);
+                                value: null & (string | number | boolean | unknown[] | Record<string, never>);
                             }[];
                             attachments?: {
                                 /** Format: uuid */
@@ -10008,7 +8106,7 @@ export interface operations {
             };
         };
     };
-    "crm-move-attached-deal-task": {
+    "move-attached-deal-task": {
         parameters: {
             query?: never;
             header?: never;
@@ -10039,7 +8137,7 @@ export interface operations {
             };
         };
     };
-    "crm-delete-detach-deal-task": {
+    "remove-task-from-deal": {
         parameters: {
             query?: never;
             header?: never;
@@ -10063,7 +8161,58 @@ export interface operations {
             };
         };
     };
-    "crm-get-organizations": {
+    "upload-attachments-to-deal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * @description Max file size is 100MB
+                     * @example
+                     */
+                    "files[]": string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            creatorId: string;
+                            /** @enum {string} */
+                            service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
+                            name: string;
+                            /**
+                             * Format: uri
+                             * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
+                             */
+                            url: string;
+                            /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
+                            size?: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "get-organizations": {
         parameters: {
             query?: {
                 search?: string | null;
@@ -10128,7 +8277,7 @@ export interface operations {
             };
         };
     };
-    "crm-create-organization": {
+    "create-organization": {
         parameters: {
             query?: never;
             header?: never;
@@ -10191,7 +8340,7 @@ export interface operations {
             };
         };
     };
-    "crm-get-organization": {
+    "get-organization": {
         parameters: {
             query?: never;
             header?: never;
@@ -10246,7 +8395,7 @@ export interface operations {
             };
         };
     };
-    "crm-update-organization": {
+    "update-organization": {
         parameters: {
             query?: never;
             header?: never;
@@ -10311,7 +8460,7 @@ export interface operations {
             };
         };
     };
-    "crm-delete-organization": {
+    "delete-organization": {
         parameters: {
             query?: never;
             header?: never;
@@ -10334,7 +8483,414 @@ export interface operations {
             };
         };
     };
-    "crm-get-currencies": {
+    "create-organization-address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    address: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @default true */
+                        success: boolean;
+                        address: {
+                            /** Format: uuid */
+                            id?: string;
+                            address?: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-organization-address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                addressId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    address: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @default true */
+                        success: boolean;
+                        address: {
+                            /** Format: uuid */
+                            id?: string;
+                            address?: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "delete-organization-address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                addressId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "create-organization-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @default true */
+                        success: boolean;
+                        email: {
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: email */
+                            email?: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-organization-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                emailId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @default true */
+                        success: boolean;
+                        email: {
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: email */
+                            email?: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "delete-organization-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                emailId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "create-organization-phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    phone: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @default true */
+                        success: boolean;
+                        phone: {
+                            /** Format: uuid */
+                            id?: string;
+                            phone?: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-organization-phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                phoneId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    phone: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @default true */
+                        success: boolean;
+                        phone: {
+                            /** Format: uuid */
+                            id?: string;
+                            phone?: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "delete-organization-phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                phoneId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "add-contact-to-organization": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    contactId: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "remove-contact-from-organization": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    contactId: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "add-tag-to-organization": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    tagId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "remove-tag-from-organization": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    tagId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "get-currencies": {
         parameters: {
             query?: never;
             header?: never;
@@ -10361,11 +8917,11 @@ export interface operations {
             };
         };
     };
-    "crm-get-contacts": {
+    "get-contacts": {
         parameters: {
             query?: {
                 search?: string;
-                organizationIds?: string[];
+                organizations?: string[];
                 "customFields[*][id]"?: string;
                 "customFields[*][value]"?: string;
                 /** @description The number of objects to return */
@@ -10419,7 +8975,7 @@ export interface operations {
             };
         };
     };
-    "crm-create-contact": {
+    "create-contact": {
         parameters: {
             query?: never;
             header?: never;
@@ -10479,7 +9035,7 @@ export interface operations {
             };
         };
     };
-    "crm-get-contact": {
+    "get-contact": {
         parameters: {
             query?: never;
             header?: never;
@@ -10529,7 +9085,7 @@ export interface operations {
             };
         };
     };
-    "crm-update-contact": {
+    "update-contact": {
         parameters: {
             query?: never;
             header?: never;
@@ -10591,7 +9147,7 @@ export interface operations {
             };
         };
     };
-    "crm-delete-contact": {
+    "delete-contact": {
         parameters: {
             query?: never;
             header?: never;
@@ -10609,6 +9165,299 @@ export interface operations {
                 content: {
                     "application/json": {
                         success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "create-contact-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contactId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @default true */
+                        success: boolean;
+                        email: {
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: email */
+                            email?: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-contact-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contactId: string;
+                emailId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @default true */
+                        success: boolean;
+                        email: {
+                            /** Format: uuid */
+                            id?: string;
+                            /** Format: email */
+                            email?: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "delete-contact-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contactId: string;
+                emailId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "create-contact-phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contactId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    phone: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @default true */
+                        success: boolean;
+                        phone: {
+                            /** Format: uuid */
+                            id?: string;
+                            phone?: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "update-contact-phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contactId: string;
+                phoneId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    phone: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @default true */
+                        success: boolean;
+                        phone: {
+                            /** Format: uuid */
+                            id?: string;
+                            phone?: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "delete-contact-phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contactId: string;
+                phoneId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "add-tag-to-contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contactId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    tagId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "remove-tag-from-contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contactId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    tagId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "get-attachment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success?: boolean;
+                        data: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            creatorId: string;
+                            /** @enum {string} */
+                            service: "weeek" | "google_drive" | "dropbox" | "one_drive" | "box";
+                            name: string;
+                            /**
+                             * Format: uri
+                             * @description Attachment URL. If `service` is `weeek`, this URL will be available for an hour.
+                             */
+                            url: string;
+                            /** @description The size of the attachment in bytes. Only present when `service` is `weeek` */
+                            size?: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
                     };
                 };
             };

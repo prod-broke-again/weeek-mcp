@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GetTask } from "./GetTask.js";
 import type { TaskRepository } from "../../domain/ports/TaskRepository.js";
-import type { SessionCommentRepository } from "../../domain/ports/SessionCommentRepository.js";
 import type { NameResolver } from "../enrichment/NameResolver.js";
 import type { Task } from "../../domain/task/entities.js";
 import type { Logger } from "../../domain/ports/Logger.js";
@@ -45,7 +44,10 @@ const silentLogger: Logger = {
 };
 
 const names = {
-  resolveUsers: async () => ({}),
+  resolveUsers: async () => ({
+    u1: "Author One",
+    "u-olga": "Olga Bajwa",
+  }),
   resolveTags: async () => ({}),
   resolveProjects: async () => ({ 2: "АЧПП" }),
   resolveBoards: async () => ({ 3: "Сайт" }),
@@ -71,61 +73,67 @@ const unusedWriteMethods = {
   addLocation: async () => {
     throw new Error("should not call");
   },
+  createComment: async () => {
+    throw new Error("should not call");
+  },
+  deleteComment: async () => {
+    throw new Error("should not call");
+  },
 };
 
-describe("GetTask comments enrichment", () => {
-  it("notes missing session without failing", async () => {
+describe("GetTask comments enrichment (Public API)", () => {
+  it("appends comments from Public API with resolved author names", async () => {
     const tasks: TaskRepository = {
       ...unusedWriteMethods,
       find: async () => ({ items: [], hasMore: false, offset: 0, perPage: 30 }),
       byId: async () => sampleTask,
       tree: async () => ({ task: sampleTask, children: [] }),
-    };
-    const comments: SessionCommentRepository = {
-      hasSessionConfigured: async () => false,
-      probe: async () => ({ ok: false, reason: "no_session" }),
-      getTaskComments: async () => {
-        throw new Error("should not call");
-      },
-    };
-
-    const result = await new GetTask(tasks, names, comments, silentLogger).execute({ taskId: 253 });
-    expect(result.markdown).toContain("Comments unavailable");
-    expect(result.structured.sessionComments).toBe("missing");
-  });
-
-  it("appends comments when session ready", async () => {
-    const tasks: TaskRepository = {
-      ...unusedWriteMethods,
-      find: async () => ({ items: [], hasMore: false, offset: 0, perPage: 30 }),
-      byId: async () => sampleTask,
-      tree: async () => ({ task: sampleTask, children: [] }),
-    };
-    const comments: SessionCommentRepository = {
-      hasSessionConfigured: async () => true,
-      probe: async () => ({ ok: true, workspaceId: 846240 }),
-      getTaskComments: async () => ({
+      getComments: async () => ({
         taskId: 253,
-        commentsCount: 1,
+        hasMore: true,
+        limit: 50,
+        offset: 0,
         comments: [
           {
             id: 129,
             parentId: null,
-            authorId: "u",
-            authorName: "Olga Bajwa",
-            authorEmail: "bajwa@yandex.ru",
-            sentAt: "2026-07-29T10:58:20Z",
-            text: "рассинхрон статусов",
-            images: [],
-            isUpdated: false,
+            authorId: "u-olga",
+            markdown: "рассинхрон статусов",
+            createdAt: "2026-07-29T10:58:20Z",
+            updatedAt: "2026-07-29T10:58:20Z",
           },
         ],
       }),
     };
 
-    const result = await new GetTask(tasks, names, comments, silentLogger).execute({ taskId: 253 });
+    const result = await new GetTask(tasks, names, silentLogger).execute({ taskId: 253 });
     expect(result.markdown).toContain("Olga Bajwa");
     expect(result.markdown).toContain("рассинхрон статусов");
-    expect(result.structured.sessionComments).toBe("ready");
+    expect(result.markdown).toContain("More comments available");
+    expect(result.structured.commentsHasMore).toBe(true);
+    expect(result.structured.comments).toEqual([
+      expect.objectContaining({
+        id: 129,
+        authorId: "u-olga",
+        authorName: "Olga Bajwa",
+        markdown: "рассинхрон статусов",
+      }),
+    ]);
+  });
+
+  it("degrades gracefully if comments endpoint fails", async () => {
+    const tasks: TaskRepository = {
+      ...unusedWriteMethods,
+      find: async () => ({ items: [], hasMore: false, offset: 0, perPage: 30 }),
+      byId: async () => sampleTask,
+      tree: async () => ({ task: sampleTask, children: [] }),
+      getComments: async () => {
+        throw new Error("temporary 500");
+      },
+    };
+
+    const result = await new GetTask(tasks, names, silentLogger).execute({ taskId: 253 });
+    expect(result.markdown).toContain("Comments failed to load");
+    expect(result.structured.comments).toBeNull();
   });
 });

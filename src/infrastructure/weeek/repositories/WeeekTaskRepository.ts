@@ -1,7 +1,12 @@
 import type { TaskRepository } from "../../../domain/ports/TaskRepository.js";
 import type { Task, TaskFilter, TaskPage, TaskTreeNode } from "../../../domain/task/entities.js";
-import type { TaskId } from "../../../domain/shared/types.js";
-import type { BoardColumnId, BoardId } from "../../../domain/shared/types.js";
+import type {
+  CreateCommentInput,
+  TaskComment,
+  TaskCommentsFilter,
+  TaskCommentsPage,
+} from "../../../domain/task/Comment.js";
+import type { BoardColumnId, BoardId, TaskId } from "../../../domain/shared/types.js";
 import type {
   AddTaskLocationInput,
   CreateTaskInput,
@@ -10,7 +15,14 @@ import type {
 import { DomainError } from "../../../domain/shared/errors.js";
 import type { WeeekHttpClient } from "../WeeekHttpClient.js";
 import { mapTask } from "../mappers/taskMapper.js";
-import { serializeTaskFilter, taskById, tasksList } from "../endpoints/tasks.js";
+import { mapTaskComment, mapTaskCommentsPage } from "../mappers/commentMapper.js";
+import {
+  serializeTaskFilter,
+  taskById,
+  taskCommentById,
+  taskComments,
+  tasksList,
+} from "../endpoints/tasks.js";
 
 export class WeeekTaskRepository implements TaskRepository {
   constructor(private readonly http: WeeekHttpClient) {}
@@ -94,6 +106,36 @@ export class WeeekTaskRepository implements TaskRepository {
     await this.http.request(`/tm/tasks/${id}/locations`, {
       method: "POST",
       body: input,
+      noRetry: true,
+    });
+  }
+
+  async getComments(taskId: TaskId, filter?: TaskCommentsFilter): Promise<TaskCommentsPage> {
+    const limit = filter?.limit ?? 50;
+    const offset = filter?.offset ?? 0;
+    const envelope = await this.http.request<unknown>(taskComments(taskId).path, {
+      query: { limit, offset },
+    });
+    return mapTaskCommentsPage(taskId, envelope, limit, offset);
+  }
+
+  async createComment(taskId: TaskId, input: CreateCommentInput): Promise<TaskComment> {
+    const ep = taskComments(taskId);
+    const dto = await this.http.request<unknown>(ep.path, {
+      method: "POST",
+      body: {
+        markdown: input.markdown,
+        ...(input.parentId !== undefined ? { parentId: input.parentId } : {}),
+      },
+      envelopeKey: ep.envelopeKey,
+      noRetry: true,
+    });
+    return mapTaskComment(dto);
+  }
+
+  async deleteComment(taskId: TaskId, commentId: number): Promise<void> {
+    await this.http.request(taskCommentById(taskId, commentId).path, {
+      method: "DELETE",
       noRetry: true,
     });
   }

@@ -2,19 +2,19 @@ import { z } from "zod";
 import type { AppDeps } from "../deps.js";
 import type { McpTool } from "../McpTool.js";
 import { textResult } from "../McpTool.js";
-import { proposeWriteRule } from "./shared.js";
+import { directWriteRule } from "./shared.js";
 
-export function createProposeDeleteTaskTool(deps: AppDeps): McpTool {
+export function createDeleteTaskTool(deps: AppDeps): McpTool {
   return {
-    name: "weeek_propose_delete_task",
-    title: "Propose deleting a Weeek task",
-    description: `Prepare a destructive-action preview for deleting one task. ${proposeWriteRule}`,
+    name: "weeek_delete_task",
+    title: "Delete a Weeek task",
+    description: `Delete one Weeek task immediately (destructive). ${directWriteRule}`,
     tier: "write",
     inputSchema: z.object({
       taskId: z.number().int().positive(),
     }),
     execute: async (input) => {
-      const result = await deps.proposeDeleteTask.execute(input);
+      const result = await deps.deleteTask.execute(input);
       return textResult(result.markdown, result.structured);
     },
   };

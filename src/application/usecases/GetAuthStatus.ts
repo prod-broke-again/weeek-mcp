@@ -4,17 +4,19 @@ import { authOnboardingMarkdown } from "../../infrastructure/session/consoleSnip
 
 export class GetAuthStatus {
   constructor(
-    private readonly comments: SessionCommentRepository,
+    private readonly sessionProbe: SessionCommentRepository,
     private readonly store: SessionStore,
   ) {}
 
   async execute() {
-    const configured = await this.comments.hasSessionConfigured();
-    const probe = configured ? await this.comments.probe() : { ok: false as const, reason: "no_session" };
+    const configured = await this.sessionProbe.hasSessionConfigured();
+    const probe = configured
+      ? await this.sessionProbe.probe()
+      : { ok: false as const, reason: "no_session" };
     const ready = probe.ok;
 
     const lines = [
-      "# Weeek session auth (comments)",
+      "# Weeek session auth (project documents)",
       "",
       `- Configured: ${configured ? "yes" : "no"}`,
       `- Valid: ${ready ? "yes" : "no"}`,
@@ -24,7 +26,9 @@ export class GetAuthStatus {
     ];
 
     if (ready) {
-      lines.push("Session is ready. `weeek_get_task` will include comments; or use `weeek_get_task_comments`.");
+      lines.push(
+        "Session is ready for `weeek_get_project_documents`. (Task comments use the official Public API and do not require a browser session.)",
+      );
     } else {
       lines.push(authOnboardingMarkdown(this.store.filePath));
     }
@@ -32,7 +36,7 @@ export class GetAuthStatus {
     return {
       markdown: lines.join("\n"),
       structured: {
-        sessionComments: ready ? "ready" : "missing",
+        sessionDocuments: ready ? "ready" : "missing",
         configured,
         valid: ready,
         workspaceId: probe.workspaceId ?? null,

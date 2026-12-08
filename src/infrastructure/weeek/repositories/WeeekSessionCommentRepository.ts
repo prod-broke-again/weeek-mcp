@@ -2,12 +2,8 @@ import type {
   SessionCommentRepository,
   SessionProbeResult,
 } from "../../../domain/ports/SessionCommentRepository.js";
-import type { TaskCommentsResult } from "../../../domain/task/Comment.js";
-import type { TaskId } from "../../../domain/shared/types.js";
-import { DomainError } from "../../../domain/shared/errors.js";
 import type { SessionStore } from "../../session/SessionStore.js";
 import type { WeeekSessionClient } from "../WeeekSessionClient.js";
-import { mapTaskCommentsResponse } from "../mappers/commentMapper.js";
 import type { Logger } from "../../../domain/ports/Logger.js";
 
 export class WeeekSessionCommentRepository implements SessionCommentRepository {
@@ -46,7 +42,10 @@ export class WeeekSessionCommentRepository implements SessionCommentRepository {
       this.probeCache = { at: now, result };
       return result;
     } catch (err) {
-      const status = err && typeof err === "object" && "status" in err ? Number((err as { status: unknown }).status) : undefined;
+      const status =
+        err && typeof err === "object" && "status" in err
+          ? Number((err as { status: unknown }).status)
+          : undefined;
       if (status === 404) {
         const result: SessionProbeResult = { ok: true, workspaceId: session.workspaceId };
         this.probeCache = { at: now, result };
@@ -61,31 +60,6 @@ export class WeeekSessionCommentRepository implements SessionCommentRepository {
       };
       this.probeCache = { at: now, result };
       return result;
-    }
-  }
-
-  async getTaskComments(taskId: TaskId): Promise<TaskCommentsResult> {
-    const session = await this.store.load();
-    if (!session) {
-      throw new DomainError(
-        "UNAUTHORIZED",
-        "No Weeek browser session configured. Call weeek_auth_status for import instructions.",
-      );
-    }
-
-    try {
-      const envelope = await this.client.getJson(
-        `/ws/${session.workspaceId}/tm/tasks/${taskId}`,
-        session,
-        { query: { withSubtasks: 1 } },
-      );
-      return mapTaskCommentsResponse(taskId, envelope);
-    } catch (err) {
-      if (err instanceof DomainError && err.code === "UNAUTHORIZED") {
-        this.probeCache = null;
-        this.store.invalidateCache();
-      }
-      throw err;
     }
   }
 

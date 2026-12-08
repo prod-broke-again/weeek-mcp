@@ -1,28 +1,22 @@
-import type { SessionCommentRepository } from "../../domain/ports/SessionCommentRepository.js";
-import type { SessionStore } from "../../infrastructure/session/SessionStore.js";
-import { DomainError } from "../../domain/shared/errors.js";
-import { authOnboardingMarkdown } from "../../infrastructure/session/consoleSnippet.js";
+import type { TaskRepository } from "../../domain/ports/TaskRepository.js";
+import type { NameResolver } from "../enrichment/NameResolver.js";
 import { commentsToStructured, presentComments } from "../presenters/CommentPresenter.js";
 
 export class GetTaskComments {
   constructor(
-    private readonly comments: SessionCommentRepository,
-    private readonly store: SessionStore,
+    private readonly tasks: TaskRepository,
+    private readonly names: NameResolver,
   ) {}
 
-  async execute(input: { taskId: number }) {
-    const probe = await this.comments.probe();
-    if (!probe.ok) {
-      throw new DomainError(
-        "UNAUTHORIZED",
-        `${authOnboardingMarkdown(this.store.filePath)}\n\n(Cannot load comments for task #${input.taskId} without a valid session.)`,
-      );
-    }
-
-    const result = await this.comments.getTaskComments(input.taskId);
+  async execute(input: { taskId: number; limit?: number; offset?: number }) {
+    const page = await this.tasks.getComments(input.taskId, {
+      limit: input.limit,
+      offset: input.offset,
+    });
+    const users = await this.names.resolveUsers(page.comments.map((c) => c.authorId));
     return {
-      markdown: presentComments(result),
-      structured: commentsToStructured(result),
+      markdown: presentComments(page, users),
+      structured: commentsToStructured(page, users),
     };
   }
 }

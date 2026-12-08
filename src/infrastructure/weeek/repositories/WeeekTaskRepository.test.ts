@@ -21,7 +21,16 @@ const taskDto = {
   customFields: [],
 };
 
-describe("WeeekTaskRepository writes", () => {
+const commentDto = {
+  id: 99,
+  parentId: null,
+  authorId: "u1",
+  markdown: "Hello **world**",
+  createdAt: "2026-12-08T03:00:00Z",
+  updatedAt: "2026-12-08T03:00:00Z",
+};
+
+describe("WeeekTaskRepository writes & comments", () => {
   it("uses the documented task mutation endpoints", async () => {
     const request = vi.fn(async (_path: string, options?: { envelopeKey?: string }) =>
       options?.envelopeKey ? taskDto : undefined,
@@ -66,6 +75,51 @@ describe("WeeekTaskRepository writes", () => {
     expect(request).toHaveBeenNthCalledWith(
       6,
       "/tm/tasks/42",
+      expect.objectContaining({ method: "DELETE", noRetry: true }),
+    );
+  });
+
+  it("uses the official Public API endpoints for task comments", async () => {
+    const request = vi.fn(async (path: string, options?: { method?: string; envelopeKey?: string }) => {
+      if (path === "/tm/tasks/42/comments" && (!options?.method || options.method === "GET")) {
+        return { comments: [commentDto], hasMore: true };
+      }
+      if (path === "/tm/tasks/42/comments" && options?.method === "POST") {
+        return commentDto;
+      }
+      return undefined;
+    });
+    const repository = new WeeekTaskRepository({ request } as unknown as WeeekHttpClient);
+
+    const page = await repository.getComments(42, { limit: 20, offset: 10 });
+    expect(request).toHaveBeenNthCalledWith(1, "/tm/tasks/42/comments", {
+      query: { limit: 20, offset: 10 },
+    });
+    expect(page).toEqual({
+      taskId: 42,
+      hasMore: true,
+      limit: 20,
+      offset: 10,
+      comments: [commentDto],
+    });
+
+    const created = await repository.createComment(42, { markdown: "Hello **world**" });
+    expect(request).toHaveBeenNthCalledWith(
+      2,
+      "/tm/tasks/42/comments",
+      expect.objectContaining({
+        method: "POST",
+        body: { markdown: "Hello **world**" },
+        envelopeKey: "comment",
+        noRetry: true,
+      }),
+    );
+    expect(created).toEqual(commentDto);
+
+    await repository.deleteComment(42, 99);
+    expect(request).toHaveBeenNthCalledWith(
+      3,
+      "/tm/tasks/42/comments/99",
       expect.objectContaining({ method: "DELETE", noRetry: true }),
     );
   });

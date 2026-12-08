@@ -15,11 +15,12 @@ import type { GetAuthStatus } from "../application/usecases/GetAuthStatus.js";
 import type { ImportSession } from "../application/usecases/ImportSession.js";
 import type { GetTaskComments } from "../application/usecases/GetTaskComments.js";
 import type { GetProjectDocuments } from "../application/usecases/GetProjectDocuments.js";
-import type { ProposeCreateTask } from "../application/usecases/ProposeCreateTask.js";
-import type { ProposeUpdateTask } from "../application/usecases/ProposeUpdateTask.js";
-import type { ProposeMoveTask } from "../application/usecases/ProposeMoveTask.js";
-import type { ProposeDeleteTask } from "../application/usecases/ProposeDeleteTask.js";
-import type { ConfirmWrite } from "../application/usecases/ConfirmWrite.js";
+import type { CreateTask } from "../application/usecases/CreateTask.js";
+import type { UpdateTask } from "../application/usecases/UpdateTask.js";
+import type { MoveTask } from "../application/usecases/MoveTask.js";
+import type { DeleteTask } from "../application/usecases/DeleteTask.js";
+import type { AddComment } from "../application/usecases/AddComment.js";
+import type { DeleteComment } from "../application/usecases/DeleteComment.js";
 
 export interface AppDeps {
   config: Config;
@@ -39,9 +40,10 @@ export interface AppDeps {
   listMembers: ListMembers;
   listTags: ListTags;
   readAttachment: ReadAttachment;
-  proposeCreateTask: ProposeCreateTask;
-  proposeUpdateTask: ProposeUpdateTask;
-  proposeMoveTask: ProposeMoveTask;
-  proposeDeleteTask: ProposeDeleteTask;
-  confirmWrite: ConfirmWrite;
+  createTask: CreateTask;
+  updateTask: UpdateTask;
+  moveTask: MoveTask;
+  deleteTask: DeleteTask;
+  addComment: AddComment;
+  deleteComment: DeleteComment;
 }
