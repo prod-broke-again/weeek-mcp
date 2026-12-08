@@ -4,7 +4,9 @@ import type { TaskRepository } from "../../domain/ports/TaskRepository.js";
 import type { Task } from "../../domain/task/entities.js";
 import { PendingWriteStore } from "../../infrastructure/write/PendingWriteStore.js";
 import { ConfirmWrite } from "./ConfirmWrite.js";
+import { ProposeMoveTask } from "./ProposeMoveTask.js";
 import { ProposeUpdateTask } from "./ProposeUpdateTask.js";
+import type { ProjectRepository } from "../../domain/ports/ProjectRepository.js";
 import type { Config } from "../../infrastructure/config/Config.js";
 
 const task: Task = {
@@ -133,5 +135,58 @@ describe("guarded write flow", () => {
       confirm.execute({ confirmationToken: proposal.structured.confirmationToken }),
     ).rejects.toThrow(/already used/i);
     expect(tasks.update).toHaveBeenCalledOnce();
+  });
+
+  it("move_task calls setBoardColumn after setBoard even when project is also provided", async () => {
+    const callOrder: string[] = [];
+    const movedTask: Task = {
+      ...task,
+      locations: [{ projectId: 2, boardId: 3, boardColumnId: 10 }],
+    };
+    const tasks: TaskRepository = {
+      ...taskRepository(),
+      byId: vi
+        .fn()
+        .mockResolvedValueOnce(task)
+        .mockResolvedValueOnce(movedTask),
+      addLocation: vi.fn(async () => {
+        callOrder.push("addLocation");
+      }),
+      setBoard: vi.fn(async () => {
+        callOrder.push("setBoard");
+      }),
+      setBoardColumn: vi.fn(async () => {
+        callOrder.push("setBoardColumn");
+      }),
+    };
+    const projects = {
+      byId: vi.fn(async () => ({ id: 2, title: "АЧПП" })),
+      boards: vi.fn(async () => [{ id: 3, name: "Сайт", projectId: 2 }]),
+      columns: vi.fn(async () => [
+        { id: 7, name: "Информация/Заметки", boardId: 3 },
+        { id: 10, name: "На проверку", boardId: 3 },
+      ]),
+    } as unknown as ProjectRepository;
+    const pending = new PendingWriteStore();
+
+    const proposal = await new ProposeMoveTask(tasks, projects, config, pending).execute({
+      taskId: 42,
+      project: 2,
+      boardId: 3,
+      boardColumnId: 10,
+    });
+    const confirm = new ConfirmWrite(tasks, directory, pending);
+    const result = await confirm.execute({
+      confirmationToken: proposal.structured.confirmationToken,
+    });
+
+    expect(callOrder).toEqual(["addLocation", "setBoard", "setBoardColumn"]);
+    expect(tasks.setBoardColumn).toHaveBeenCalledWith(42, 10);
+    expect(result.markdown).toContain("Location: project #2 / board #3 / column #10");
+    expect(result.structured.location).toEqual({
+      projectId: 2,
+      boardId: 3,
+      boardColumnId: 10,
+    });
   });
 });
