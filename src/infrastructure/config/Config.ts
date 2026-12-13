@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { z } from "zod";
@@ -53,6 +54,89 @@ const aliases = z
     return out;
   });
 
+/** Semantic kanban stages supported by board aliases. */
+export const SemanticStageSchema = z.enum(["todo", "in_progress", "review", "done"]);
+export type SemanticStage = z.infer<typeof SemanticStageSchema>;
+
+/** Queue/get_board additionally accept the aggregate `active` = todo + in_progress. */
+export const QueueStageSchema = z.enum(["todo", "in_progress", "review", "active", "done"]);
+export type QueueStage = z.infer<typeof QueueStageSchema>;
+
+export const BoardStagesSchema = z
+  .object({
+    todo: z.number().int().positive().optional(),
+    in_progress: z.number().int().positive().optional(),
+    review: z.number().int().positive().optional(),
+    done: z.number().int().positive().optional(),
+  })
+  .strict();
+
+/** One configured board alias: board id plus semantic stage -> column id map. */
+export const BoardAliasSchema = z
+  .object({
+    boardId: z.number().int().positive(),
+    name: z.string().min(1).optional(),
+    projectId: z.number().int().positive().optional(),
+    stages: BoardStagesSchema.default({}),
+  })
+  .strict();
+
+export type BoardAlias = z.infer<typeof BoardAliasSchema>;
+export type BoardAliases = Record<string, BoardAlias>;
+
+export const BoardAliasesSchema = z.record(z.string().min(1), BoardAliasSchema);
+
+function parseBoardAliases(env: NodeJS.ProcessEnv): BoardAliases {
+  const inline = env.WEEEK_BOARD_ALIASES?.trim();
+  const filePath = env.WEEEK_BOARD_ALIASES_FILE?.trim();
+  let raw: string | undefined;
+  let source = "WEEEK_BOARD_ALIASES";
+
+  if (inline) {
+    raw = inline;
+  } else if (filePath) {
+    source = `WEEEK_BOARD_ALIASES_FILE (${filePath})`;
+    try {
+      raw = readFileSync(filePath, "utf8");
+    } catch (err) {
+      throw new DomainError(
+        "CONFIG",
+        `Cannot read ${source}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  }
+
+  if (!raw || raw.trim() === "") return {};
+
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch (err) {
+    throw new DomainError(
+      "CONFIG",
+      `Invalid JSON in ${source}: ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+
+  const parsed = BoardAliasesSchema.safeParse(json);
+  if (!parsed.success) {
+    const msg = parsed.error.issues
+      .map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`)
+      .join("; ");
+    throw new DomainError("CONFIG", `Invalid board aliases in ${source}: ${msg}`);
+  }
+
+  const out: BoardAliases = {};
+  for (const [alias, entry] of Object.entries(parsed.data)) {
+    const key = alias.trim().toLowerCase();
+    if (!key) {
+      throw new DomainError("CONFIG", `Invalid board alias in ${source}: empty alias name.`);
+    }
+    out[key] = entry;
+  }
+  return out;
+}
+
 export const ConfigSchema = z.object({
   apiToken: z.string().min(1, "WEEEK_API_TOKEN is required"),
   baseUrl: z.string().url().default("https://api.weeek.net/public/v1"),
@@ -60,6 +144,8 @@ export const ConfigSchema = z.object({
   appBaseUrl: z.string().url().default("https://api.weeek.net"),
   defaultProjectId: z.number().int().positive().optional(),
   projectAliases: z.record(z.string(), z.number()).default({}),
+  /** Board aliases with semantic stage -> column id mapping (env WEEEK_BOARD_ALIASES[_FILE]). */
+  boardAliases: z.record(z.string(), BoardAliasSchema).optional(),
   /** Read whitelist (env WEEEK_READ_ONLY_PROJECTS). Empty = all visible projects. */
   readOnlyProjects: z.array(z.number()).default([]),
   /** Write whitelist (env WEEEK_WRITE_PROJECTS). Empty = any readable project when allowWrite. */
@@ -86,13 +172,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     defaultProjectRaw && defaultProjectRaw.length > 0 ? Number(defaultProjectRaw) : undefined;
 
   let projectAliases: Record<string, number>;
+  let boardAliases: BoardAliases;
   let readOnlyProjects: number[];
   let writeProjects: number[];
   try {
     projectAliases = aliases.parse(env.WEEEK_PROJECT_ALIASES);
+    boardAliases = parseBoardAliases(env);
     readOnlyProjects = intList.parse(env.WEEEK_READ_ONLY_PROJECTS);
     writeProjects = intList.parse(env.WEEEK_WRITE_PROJECTS);
   } catch (err) {
+    if (err instanceof DomainError) throw err;
     throw new DomainError("CONFIG", err instanceof Error ? err.message : String(err));
   }
 
@@ -105,6 +194,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     appBaseUrl: env.WEEEK_APP_BASE_URL || "https://api.weeek.net",
     defaultProjectId: Number.isFinite(parsedDefault) ? parsedDefault : undefined,
     projectAliases,
+    boardAliases,
     readOnlyProjects,
     writeProjects,
     allowWrite: env.WEEEK_ALLOW_WRITE !== undefined ? boolish.parse(env.WEEEK_ALLOW_WRITE) : false,

@@ -4,6 +4,7 @@ import { createContextTool } from "./context.js";
 import { createListProjectsTool } from "./listProjects.js";
 import { createGetProjectTool } from "./getProject.js";
 import { createGetBoardTool } from "./getBoard.js";
+import { createQueueTool } from "./queue.js";
 import { createSearchTasksTool } from "./searchTasks.js";
 import { createMyTasksTool } from "./myTasks.js";
 import { createGetTaskTool } from "./getTask.js";
@@ -30,6 +31,7 @@ export function registerAllTools(registry: ToolRegistry, deps: AppDeps): void {
     createListProjectsTool(deps),
     createGetProjectTool(deps),
     createGetBoardTool(deps),
+    createQueueTool(deps),
     createGetProjectDocumentsTool(deps),
     createSearchTasksTool(deps),
     createMyTasksTool(deps),

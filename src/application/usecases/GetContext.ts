@@ -4,14 +4,20 @@ import type { SessionCommentRepository } from "../../domain/ports/SessionComment
 import type { Config } from "../../infrastructure/config/Config.js";
 import { aliasForProject, presentProjects } from "../presenters/ProjectPresenter.js";
 import { memberDisplayName } from "../../domain/workspace/entities.js";
+import { BoardAliasResolver } from "../aliases/BoardAliasResolver.js";
 
 export class GetContext {
+  private readonly boardAliases: BoardAliasResolver;
+
   constructor(
     private readonly directory: DirectoryRepository,
     private readonly projects: ProjectRepository,
     private readonly config: Config,
     private readonly sessionProbe: SessionCommentRepository,
-  ) {}
+    boardAliases?: BoardAliasResolver,
+  ) {
+    this.boardAliases = boardAliases ?? new BoardAliasResolver(config);
+  }
 
   async execute() {
     const [me, workspace, projects, sessionReady] = await Promise.all([
@@ -22,6 +28,21 @@ export class GetContext {
     ]);
 
     const sessionDocuments = sessionReady ? "ready" : "missing";
+    const defaultProjectBoards =
+      this.config.defaultProjectId === undefined
+        ? this.boardAliases.list()
+        : this.boardAliases.listForProject(this.config.defaultProjectId);
+    const boards = Object.fromEntries(
+      defaultProjectBoards.map((board) => [
+        board.alias ?? String(board.boardId),
+        {
+          boardId: board.boardId,
+          ...(board.name !== undefined ? { name: board.name } : {}),
+          ...(board.projectId !== undefined ? { projectId: board.projectId } : {}),
+          stages: board.stages,
+        },
+      ]),
+    );
 
     const markdown = [
       "# Weeek MCP context",
@@ -54,10 +75,19 @@ export class GetContext {
       "## Projects",
       presentProjects(projects, this.config),
       "",
+      ...(defaultProjectBoards.length > 0
+        ? [
+            "## Boards (aliases)",
+            "- Use `weeek_queue` with `board=<alias>` and `stage=todo|in_progress|review|active|done`.",
+            ...defaultProjectBoards.map((board) => `- ${this.boardAliases.describe(board)}`),
+            "",
+          ]
+        : []),
       "## Suggested next calls",
-      "1. `weeek_search_tasks` — find work",
-      "2. `weeek_get_task` — full card + comments + attachment ids",
-      "3. `weeek_read_attachment` — view image/text",
+      "1. `weeek_queue` — one-call queue for a board alias + stage",
+      "2. `weeek_search_tasks` — find work",
+      "3. `weeek_get_task` — full card + comments + attachment ids",
+      "4. `weeek_read_attachment` — view image/text",
     ].join("\n");
 
     return {
@@ -70,6 +100,7 @@ export class GetContext {
         writeProjects: this.config.writeProjects,
         allowWrite: this.config.allowWrite,
         sessionDocuments,
+        boards,
         projects: projects.map((p) => ({
           id: p.id,
           name: p.name,

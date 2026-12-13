@@ -7,6 +7,7 @@ import type { SearchTasks } from "../application/usecases/SearchTasks.js";
 import type { GetTask } from "../application/usecases/GetTask.js";
 import type { GetTaskTree } from "../application/usecases/GetTaskTree.js";
 import type { GetBoardSnapshot } from "../application/usecases/GetBoardSnapshot.js";
+import type { GetQueue } from "../application/usecases/GetQueue.js";
 import type { GetMyTasks } from "../application/usecases/GetMyTasks.js";
 import type { ListMembers } from "../application/usecases/ListMembers.js";
 import type { ListTags } from "../application/usecases/ListTags.js";
@@ -36,6 +37,7 @@ export interface AppDeps {
   getProjectDocuments: GetProjectDocuments;
   getTaskTree: GetTaskTree;
   getBoardSnapshot: GetBoardSnapshot;
+  getQueue: GetQueue;
   getMyTasks: GetMyTasks;
   listMembers: ListMembers;
   listTags: ListTags;

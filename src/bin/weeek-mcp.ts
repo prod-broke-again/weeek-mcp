@@ -24,6 +24,8 @@ import { GetTaskComments } from "../application/usecases/GetTaskComments.js";
 import { GetProjectDocuments } from "../application/usecases/GetProjectDocuments.js";
 import { GetTaskTree } from "../application/usecases/GetTaskTree.js";
 import { GetBoardSnapshot } from "../application/usecases/GetBoardSnapshot.js";
+import { GetQueue } from "../application/usecases/GetQueue.js";
+import { BoardAliasResolver } from "../application/aliases/BoardAliasResolver.js";
 import { GetMyTasks } from "../application/usecases/GetMyTasks.js";
 import { ListMembers } from "../application/usecases/ListMembers.js";
 import { ListTags } from "../application/usecases/ListTags.js";
@@ -62,11 +64,12 @@ async function main(): Promise<void> {
   const directory = new WeeekDirectoryRepository(http, cache);
   const attachments = new WeeekAttachmentRepository(http, sizeGuard);
   const names = new NameResolver(directory, projects, logger);
+  const boardAliases = new BoardAliasResolver(config);
 
   const deps: AppDeps = {
     config,
     logger,
-    getContext: new GetContext(directory, projects, config, sessionProbe),
+    getContext: new GetContext(directory, projects, config, sessionProbe, boardAliases),
     getAuthStatus: new GetAuthStatus(sessionProbe, sessionStore),
     importSession: new ImportSession(sessionStore, sessionProbe),
     listProjects: new ListProjects(projects, config),
@@ -76,14 +79,15 @@ async function main(): Promise<void> {
     getTaskComments: new GetTaskComments(tasks, names),
     getProjectDocuments: new GetProjectDocuments(sessionDocuments, sessionProbe, sessionStore),
     getTaskTree: new GetTaskTree(tasks, names),
-    getBoardSnapshot: new GetBoardSnapshot(projects, tasks, config, names),
+    getBoardSnapshot: new GetBoardSnapshot(projects, tasks, config, names, boardAliases),
+    getQueue: new GetQueue(tasks, config, names, boardAliases),
     getMyTasks: new GetMyTasks(directory, tasks, config, names),
     listMembers: new ListMembers(directory),
     listTags: new ListTags(directory),
     readAttachment: new ReadAttachment(attachments),
     createTask: new CreateTask(tasks, projects, directory, config),
     updateTask: new UpdateTask(tasks, directory, config),
-    moveTask: new MoveTask(tasks, projects, directory, config),
+    moveTask: new MoveTask(tasks, projects, directory, config, boardAliases),
     deleteTask: new DeleteTask(tasks, config),
     addComment: new AddComment(tasks, names, config),
     deleteComment: new DeleteComment(tasks, config),
